@@ -1,33 +1,23 @@
-## Tarea
+## Tarea y destino
 
-Issue relacionada #
+Issue relacionada:
+Destino: qa / master
+Para master: enlace al run qa-aprobado y evidencia de la versión candidata.
 
-Destino de este PR: QA o master
+## Cambio y comprobación
 
-PR de QA y evidencia de validación, cuando el destino sea master
-
-## Cambio realizado
-
-Explicar qué puede hacer ahora la persona que usa el portal.
-
-## Cómo comprobarlo
-
-Indicar ruta, perfil, caso y pasos. Adjuntar captura de escritorio o móvil cuando corresponda.
+Qué puede hacer ahora la persona usuaria; perfil, pantalla, caso y pasos.
 
 ## Revisión
 
-- [ ] La rama se creó desde master.
-- [ ] Se solicitó la aprobación de Lexim1 en Reviewers.
-- [ ] Se resolvieron las observaciones del equipo.
-- [ ] La pantalla contempla carga, error, ausencia de datos y resultado correcto.
-- [ ] Los datos simulados están identificados.
-- [ ] Se comprobaron teclado, foco y lectura en celular cuando aplica.
-- [ ] Se ejecutaron las verificaciones disponibles para el código modificado.
-- [ ] Las fechas y los permisos dependen de la API según el contrato.
-- [ ] Para el pase a master se comprobó la versión final en QA.
+- [ ] Rama de tarea creada desde qa; para publicar, PR qa → master.
+- [ ] Pruebas automáticas correctas y observaciones resueltas.
+- [ ] Revisión independiente de una responsable autorizada.
+- [ ] Pantalla con carga, error, ausencia de datos y resultado correcto.
+- [ ] Fechas y permisos conformes al contrato; datos simulados identificados.
+- [ ] Accesibilidad revisada cuando corresponde.
+- [ ] Para master: versión exacta publicada, probada y aprobada en QA.
 
-## Resultado de la validación
+Persona que probó, evidencia y observaciones pendientes:
 
-Persona que probó, evidencia y observaciones pendientes.
-
-La aprobación requerida corresponde a Lexim1 en ambos pases. La autora adjunta la evidencia y deja pendiente esa revisión. No marcar una aprobación en nombre de otra persona.
+No marcar una aprobación en nombre de otra persona.
