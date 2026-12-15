@@ -130,7 +130,7 @@ function Resumen({ bandeja }: { bandeja: BandejaTareas }) {
 export function TeToca() {
   const versionDatos = useVersionTramites()
   const [resultado, reintentar] = useConsulta((signal) => obtenerBandeja(signal), [versionDatos])
-  const { abrir } = useAgente()
+  const { abrir, habilitado: chatHabilitado } = useAgente()
   const { sesion } = useSesion()
 
   useContextoAgente({
@@ -216,15 +216,15 @@ export function TeToca() {
                 <section aria-labelledby="titulo-avisos" className="columna">
                   <h2 id="titulo-avisos" className="titulo-icono">
                     <Burbuja emoji="💬" color="lila" tamano="sm" />
-                    <span>Yaku te avisa</span>
+                    <span>Avisos del expediente</span>
                   </h2>
                   <div className="tarjeta avisos-agente chat-yaku">
                     <div className="chat-yaku__cabeza">
                       <Gotita pose="verificando" alto={70} />
-                      <p className="texto-pequeno texto-suave">Revisé tus expedientes y encontré esto 👇</p>
+                      <p className="texto-pequeno texto-suave">Avisos según los registros disponibles.</p>
                     </div>
                     {bandeja.avisos.length === 0 ? (
-                      <p className="texto-suave">El agente no tiene avisos nuevos.</p>
+                      <p className="texto-suave">No hay avisos nuevos.</p>
                     ) : (
                       <ul className="avisos-agente__lista chat-yaku__lista">
                         {bandeja.avisos.map((a, i) => (
@@ -233,17 +233,12 @@ export function TeToca() {
                             <p>{a.texto}</p>
                           </li>
                         ))}
-                        <li className="chat-yaku__escribiendo" aria-hidden="true" style={{ animationDelay: `${300 + bandeja.avisos.length * 450}ms` }}>
-                          <span />
-                          <span />
-                          <span />
-                        </li>
                       </ul>
                     )}
-                    <button type="button" className="boton boton--secundario boton--bloque" onClick={() => abrir()}>
+                    {chatHabilitado && <button type="button" className="boton boton--secundario boton--bloque" onClick={() => abrir()}>
                       Preguntar al agente
                       <IconoChispa tamano={16} />
-                    </button>
+                    </button>}
                   </div>
                 </section>
               </div>

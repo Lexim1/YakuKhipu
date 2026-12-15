@@ -75,7 +75,7 @@ export function Recepcion() {
   const [viendo, setViendo] = useState<DocumentoRecibido | null>(null)
   const [mensaje, setMensaje] = useState<string | null>(null)
   const [destinoId, setDestinoId] = useState<string | null>(null)
-  const { abrir } = useAgente()
+  const { abrir, habilitado: chatHabilitado } = useAgente()
 
   useContextoAgente({
     espacio: 'Espacio SUNASS · Recepción',
@@ -243,7 +243,7 @@ export function Recepcion() {
                       </div>
                       <Chip tono="aviso">No es canal oficial</Chip>
                     </div>
-                    <div className="acciones-derecha">
+                    {chatHabilitado && <div className="acciones-derecha">
                       <button
                         type="button"
                         className="boton boton--secundario"
@@ -252,7 +252,7 @@ export function Recepcion() {
                         Pedir por Mesa de Partes
                         <IconoChispa tamano={16} />
                       </button>
-                    </div>
+                    </div>}
                   </article>
                 ),
               )}

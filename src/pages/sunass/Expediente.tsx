@@ -101,7 +101,7 @@ export function Expediente() {
   // «Te toca actuar» abre el expediente con ?accion=validar para mostrar el diálogo directamente.
   const [validarAbierto, setValidarAbierto] = useState(parametros.get('accion') === 'validar')
   const [mensaje, setMensaje] = useState<string | null>(null)
-  const { abrir } = useAgente()
+  const { abrir, habilitado: chatHabilitado } = useAgente()
 
   // Después de decidir sobre el vínculo se muestra el expediente que devolvió el servicio.
   const expediente = actualizado?.id === id ? actualizado : resultado.estado === 'listo' ? resultado.datos : null
@@ -188,10 +188,10 @@ export function Expediente() {
                     {NOMBRE_COMPLETO[expediente.procedimiento]} · {expediente.tema} · Responsable actual:{' '}
                     {expediente.responsable}
                   </p>
-                  <button type="button" className="boton boton--secundario" onClick={() => abrir()}>
+                  {chatHabilitado && <button type="button" className="boton boton--secundario" onClick={() => abrir()}>
                     Preguntar a Yaku
                     <IconoChispa tamano={16} />
-                  </button>
+                  </button>}
                 </div>
                 {expediente.plazo.dias_usados != null && expediente.plazo.dias_totales ? (
                   <Anillo
@@ -341,7 +341,7 @@ export function Expediente() {
 
               {!usarEjemplos && <DocumentosExpediente expediente={expediente} puedeRevisar={puede('recepcion.gestionar')} alActualizar={() => { setActualizado(null); reintentar() }} />}
               {!usarEjemplos && <ContextoDatos id={expediente.id} />}
-              {!usarEjemplos && puede('agente.consultar') && (
+              {!usarEjemplos && chatHabilitado && puede('agente.consultar') && (
                 <PropuestasAgente tramiteId={expediente.id} puedeRevisar={puede('evaluacion.validar')} />
               )}
 

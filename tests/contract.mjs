@@ -23,6 +23,16 @@ const mock = (method, path, body, status = 200, headers = {}) => fixtures.set(`$
 try {
   const api = await server.ssrLoadModule('/src/services/api.ts')
   assert.equal(api.usarEjemplos, false)
+  const { chatDisponible } = await server.ssrLoadModule('/src/agente/disponibilidad.ts')
+  assert.equal(chatDisponible(null), false)
+  assert.equal(chatDisponible({ perfil: 'sunass', permisos: ['agente.consultar'] }), false)
+  assert.equal(chatDisponible({ perfil: 'eps', asistente_habilitado: true, permisos: ['agente.consultar'] }), false)
+  assert.equal(chatDisponible({ perfil: 'sunass', asistente_habilitado: true, permisos: [] }), false)
+  assert.equal(chatDisponible({ perfil: 'sunass', asistente_habilitado: true, permisos: ['agente.consultar'] }), true)
+  const { Contexto: ContextoAgente } = await server.ssrLoadModule('/src/agente/contexto.ts')
+  const { PanelAgente } = await server.ssrLoadModule('/src/agente/PanelAgente.tsx')
+  assert.equal(renderToStaticMarkup(React.createElement(ContextoAgente.Provider,
+    { value: { habilitado: false } }, React.createElement(PanelAgente))), '')
   const session = await server.ssrLoadModule('/src/services/sesion.ts')
   mock('GET', '/api/sesion', { perfil: 'sunass', permisos: ['expediente.consultar'] })
   assert.equal((await session.obtenerSesion()).perfil, 'sunass')
@@ -59,6 +69,12 @@ try {
   assert.equal((await finance.consultarFinanzas(undefined, '2026-11-20', 'EPS A')).total.ejecutado, null)
 
   const cases = await server.ssrLoadModule('/src/services/tramites.ts')
+  mock('GET', '/api/tramites', { items: [], total: 0 })
+  mock('GET', '/api/recepcion', { items: [], total: 0 })
+  mock('GET', '/api/alertas', { items: [], total: 0 })
+  const inicioContadores = requests.length
+  assert.deepEqual(await cases.obtenerContadores(), { te_toca: 0, recepcion: 0, alertas: 0 })
+  assert.equal(requests.slice(inicioContadores).filter(r => r.path === '/api/recepcion').length, 1)
   mock('POST', '/api/recepcion/incorporaciones', null, 204)
   await cases.incorporarDocumento({ documento_id: 'doc-qa', tramite_id: 'caso-qa', tipo_actuacion: 'Informe', asignado_a: null, avisar: false, version: 1 })
   mock('GET', '/api/recepcion/catalogos', { empresas: [{ id: 'eps-qa', nombre: 'EPS QA' }], analistas: [{ id: 'analista-qa', nombre: 'Analista QA' }] })

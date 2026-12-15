@@ -2,6 +2,7 @@ import { createContext } from 'react'
 import type { ContextoAgente } from './tipos'
 
 export interface ValorAgente {
+  habilitado: boolean
   abierto: boolean
   contexto: ContextoAgente | null
   preguntaInicial: string | null

@@ -5,7 +5,7 @@ import type { Comparador as Tipo } from '../../../types/tramite'
 
 /** Pestaña «Comparador de cifras»: cada versión con su fuente; la que no tiene documento se marca. */
 export function Comparador({ datos, verImpacto }: { datos: Tipo; verImpacto?: () => void }) {
-  const { abrir } = useAgente()
+  const { abrir, habilitado: chatHabilitado } = useAgente()
   return (
     <div className="dos-columnas">
       <section className="tarjeta columna" aria-labelledby="titulo-versiones">
@@ -26,14 +26,14 @@ export function Comparador({ datos, verImpacto }: { datos: Tipo; verImpacto?: ()
         {datos.aviso && (
           <div className="fila-chips" style={{ justifyContent: 'space-between' }}>
             <p className="texto-suave">{datos.aviso}</p>
-            <button
+            {chatHabilitado && <button
               type="button"
               className="boton boton--secundario"
               onClick={() => abrir('Redacta el pedido a la EPS para formalizar la cifra de 19 935')}
             >
               Pedir a la EPS
               <IconoChispa tamano={16} />
-            </button>
+            </button>}
           </div>
         )}
       </section>

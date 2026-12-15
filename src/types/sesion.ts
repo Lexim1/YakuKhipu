@@ -3,6 +3,8 @@
 export type PerfilSesion = 'sunass' | 'eps'
 
 export interface Sesion {
+  /** Solo true cuando el backend habilita el chat validado para personal SUNASS. */
+  asistente_habilitado?: boolean
   usuario_id: string
   /** Cargo visible, nunca el nombre de la persona: «Especialista SRT · Equipo 1». */
   nombre: string

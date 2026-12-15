@@ -40,7 +40,7 @@ export function Expedientes() {
   const procedimiento = parametros.get('procedimiento') ?? ''
   const situacion = parametros.get('situacion') ?? ''
   const q = parametros.get('q') ?? ''
-  const { abrir } = useAgente()
+  const { abrir, habilitado: chatHabilitado } = useAgente()
   const [resultado, reintentar] = useConsulta(async (signal) => {
     const [lista, coincidencias] = await Promise.all([listarExpedientes(signal), q.trim() ? buscarExpedientes(q,signal,20) : Promise.resolve(null)])
     return { ...lista, coincidencias }
@@ -167,7 +167,7 @@ export function Expedientes() {
               {q && (
                 <p className="texto-suave" aria-live="polite">
                   Resultados para «{q}».{' '}
-                  <button type="button" className="enlace-boton" onClick={() => abrir(q)}>Ver fuentes con el agente</button>{' '}
+                  {chatHabilitado && <><button type="button" className="enlace-boton" onClick={() => abrir(q)}>Ver fuentes con el agente</button>{' '}</>}
                   {coincidencias?.parcial && <span>Se muestran coincidencias limitadas; precisa el número o asunto. </span>}
                   <button type="button" className="enlace-boton" onClick={() => cambiar('q', '')}>
                     Quitar búsqueda

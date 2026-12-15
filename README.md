@@ -1,5 +1,12 @@
 # YakuKhipu
 
+## Estado operativo de esta preparación
+
+El chat permanece retirado hasta validar su calidad. La interfaz requiere una capacidad explícita de la sesión del backend y solo contempla futura activación para personal SUNASS autorizado. La EPS y ciudadanía conservan sus vistas de trazabilidad sin chatbot.
+Se retiraron las pantallas antiguas de demostración de Actos, Configuración y Encargos; las rutas vigentes usan `SeguimientoDatos.tsx` y la API.
+La rama de preparación no equivale a un despliegue en Railway. El backend debe compilar el commit frontend revisado mediante `FRONTEND_COMMIT`.
+El objetivo QA sin contratar otro alojamiento es local o institucional, con datos y servicios separados; todavía requiere instalación y validación de su infraestructura.
+
 La conexión de la nueva interfaz con datos D3, los contratos y las pruebas están en [Integración QA D3](docs/integracion_qa_d3.md).
 
 La instalación vigente del backend y el orden de ejecución manual de PostgreSQL están en [backend/README.md](backend/README.md). El esquema SQL sustituye el arranque con Alembic y las semillas antiguas. La arquitectura y sus límites están en [docs/arquitectura_fuentes.md](docs/arquitectura_fuentes.md). El contenido que sigue describe la planificación inicial.

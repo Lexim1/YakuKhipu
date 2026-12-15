@@ -27,6 +27,11 @@ import { Decision } from '../pages/ciudadania/Decision'
 export function App() {
   return (
     <BrowserRouter>
+      {import.meta.env.VITE_APP_ENV === 'qa' && (
+        <aside className="aviso-qa" aria-label="Entorno de pruebas">
+          <strong>YakuKhipu QA</strong> — Entorno de pruebas. Usa documentos y cuentas de prueba.
+        </aside>
+      )}
       <SesionProveedor>
         <AgenteProveedor>
           <Routes>

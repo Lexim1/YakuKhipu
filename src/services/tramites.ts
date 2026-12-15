@@ -488,10 +488,10 @@ const URGENCIA: Partial<Record<TramiteResumen['plazo']['situacion'], Tarea['urge
 }
 
 /** Bandeja calculada con los datos reales: expedientes con plazo en riesgo y documentos por incorporar. */
-async function bandejaReal(signal?: AbortSignal): Promise<BandejaTareas> {
+async function bandejaReal(signal?: AbortSignal, recepcion?: Promise<ListaPaginada<DocumentoRecibido>>): Promise<BandejaTareas> {
   const [tramites, recibidos] = await Promise.all([
     pedirJson<ListaPaginada<TramiteResumen>>('/api/tramites', { signal }),
-    listaSiPermitida<DocumentoRecibido>('/api/recepcion', signal),
+    recepcion ?? listaSiPermitida<DocumentoRecibido>('/api/recepcion', signal),
   ])
   const enRiesgo = tramites.items.filter((t) => URGENCIA[t.plazo.situacion])
   const tareas: Tarea[] = [
@@ -556,9 +556,10 @@ export async function obtenerContadores(signal?: AbortSignal): Promise<Contadore
       signal,
     )
   }
+  const recepcion = listaSiPermitida<DocumentoRecibido>('/api/recepcion', signal)
   const [bandeja, recibidos, alertas] = await Promise.all([
-    bandejaReal(signal),
-    listaSiPermitida<DocumentoRecibido>('/api/recepcion', signal),
+    bandejaReal(signal, recepcion),
+    recepcion,
     listaSiPermitida<Alerta>('/api/alertas', signal),
   ])
   return {
