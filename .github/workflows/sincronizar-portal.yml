@@ -1,4 +1,4 @@
-name: Validar frontend y preparar despliegue
+name: Validar frontend y preparar QA
 
 on:
   pull_request:
@@ -34,7 +34,7 @@ jobs:
 
   preparar-pr-backend:
     needs: validar
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/qa'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -52,3 +52,39 @@ jobs:
           FRONTEND_SHA: ${{ github.sha }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: node scripts/sincronizar-portal.mjs
+
+  comprobar-qa:
+    needs: [validar, preparar-pr-backend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/qa'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Esperar la integración del frontend en Render QA
+        env:
+          CANDIDATO: ${{ github.sha }}
+        run: node scripts/comprobar-version-qa.mjs "$CANDIDATO" 1800
+
+  aprobar-qa:
+    needs: comprobar-qa
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: qa-aprobado
+      url: https://yakukhipu-qa.onrender.com
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Confirmar que QA conserva el frontend aprobado
+        env:
+          CANDIDATO: ${{ github.sha }}
+        run: node scripts/comprobar-version-qa.mjs "$CANDIDATO"

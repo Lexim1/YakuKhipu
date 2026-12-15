@@ -30,16 +30,20 @@ export async function sincronizar({ sha, origen, fuente, backend }) {
   if (origen !== FRONTEND) throw new Error('La automatización solo puede ejecutarse desde el frontend oficial.')
   actualizarPin(`ARG FRONTEND_COMMIT=${'0'.repeat(40)}`, sha)
   const ruta = `/repos/${BACKEND}`
-  const actual = await fuente('GET', `/repos/${FRONTEND}/git/ref/heads/master`)
-  if (actual.object.sha !== sha) return { estado: 'omitido', motivo: 'Existe una versión más reciente en frontend/master.' }
+  const actual = await fuente('GET', `/repos/${FRONTEND}/git/ref/heads/qa`)
+  if (actual.object.sha !== sha) return { estado: 'omitido', motivo: 'Existe una versión más reciente en frontend/qa.' }
 
-  const base = await backend('GET', `${ruta}/git/ref/heads/master`)
-  const archivo = await backend('GET', `${ruta}/contents/Dockerfile?ref=${base.object.sha}`)
-  const texto = Buffer.from(archivo.content, 'base64').toString('utf8')
-  const nuevo = actualizarPin(texto, sha)
-  if (nuevo === texto) return { estado: 'actualizado', motivo: 'El backend ya utiliza esta versión.' }
-  const rama = `chore/frontend-${sha}`
-  const pulls = await backend('GET', `${ruta}/pulls?state=all&head=Lexim1:${rama}&base=master`)
+  const base = await backend('GET', `${ruta}/git/ref/heads/qa`)
+  const archivos = []
+  for (const path of ['Dockerfile', 'Dockerfile.qa']) {
+    const archivo = await backend('GET', `${ruta}/contents/${path}?ref=${base.object.sha}`)
+    const texto = Buffer.from(archivo.content, 'base64').toString('utf8')
+    archivos.push({ path, texto, nuevo: actualizarPin(texto, sha) })
+  }
+  const cambios = archivos.filter((a) => a.nuevo !== a.texto)
+  if (!cambios.length) return { estado: 'actualizado', motivo: 'QA ya utiliza esta versión en ambos Dockerfiles.' }
+  const rama = `chore/qa-frontend-${sha}`
+  const pulls = await backend('GET', `${ruta}/pulls?state=all&head=Lexim1:${rama}&base=qa`)
   if (pulls.length) {
     const pr = pulls[0]
     if (pr.state === 'closed' && !pr.merged_at) throw new Error(`El PR ${pr.html_url} fue cerrado. Reábrelo o revisa el rechazo; no se recrea automáticamente.`)
@@ -51,17 +55,26 @@ export async function sincronizar({ sha, origen, fuente, backend }) {
   const existente = ramas.find((r) => r.ref === `refs/heads/${rama}`)
   if (existente) {
     const diff = await backend('GET', `${ruta}/compare/${base.object.sha}...${existente.object.sha}`)
-    const guardado = await backend('GET', `${ruta}/contents/Dockerfile?ref=${existente.object.sha}`)
-    if (diff.files?.length !== 1 || diff.files[0].filename !== 'Dockerfile' ||
-        Buffer.from(guardado.content, 'base64').toString('utf8') !== nuevo) {
+    if (diff.files?.length !== cambios.length ||
+        diff.files.some((f) => !cambios.some((a) => a.path === f.filename))) {
       throw new Error('La rama existente contiene otros cambios. Requiere revisión manual.')
+    }
+    for (const archivo of archivos) {
+      const guardado = await backend('GET', `${ruta}/contents/${archivo.path}?ref=${existente.object.sha}`)
+      if (Buffer.from(guardado.content, 'base64').toString('utf8') !== archivo.nuevo) {
+        throw new Error('La rama existente contiene otros cambios. Requiere revisión manual.')
+      }
     }
   } else {
     const commitBase = await backend('GET', `${ruta}/git/commits/${base.object.sha}`)
-    const blob = await backend('POST', `${ruta}/git/blobs`, { content: nuevo, encoding: 'utf-8' })
+    const entradas = []
+    for (const archivo of cambios) {
+      const blob = await backend('POST', `${ruta}/git/blobs`, { content: archivo.nuevo, encoding: 'utf-8' })
+      entradas.push({ path: archivo.path, mode: '100644', type: 'blob', sha: blob.sha })
+    }
     const tree = await backend('POST', `${ruta}/git/trees`, {
       base_tree: commitBase.tree.sha,
-      tree: [{ path: 'Dockerfile', mode: '100644', type: 'blob', sha: blob.sha }],
+      tree: entradas,
     })
     const commit = await backend('POST', `${ruta}/git/commits`, {
       message: `Actualizar frontend del portal a ${sha.slice(0, 7)}`,
@@ -70,16 +83,16 @@ export async function sincronizar({ sha, origen, fuente, backend }) {
     await backend('POST', `${ruta}/git/refs`, { ref: `refs/heads/${rama}`, sha: commit.sha })
   }
   // Una ejecución antigua no debe proponer una versión que ya fue reemplazada.
-  const vigente = await fuente('GET', `/repos/${FRONTEND}/git/ref/heads/master`)
-  if (vigente.object.sha !== sha) return { estado: 'omitido', motivo: 'Frontend/master cambió durante la ejecución; se procesará su nuevo commit.' }
+  const vigente = await fuente('GET', `/repos/${FRONTEND}/git/ref/heads/qa`)
+  if (vigente.object.sha !== sha) return { estado: 'omitido', motivo: 'Frontend/qa cambió durante la ejecución; se procesará su nuevo commit.' }
   const pr = await backend('POST', `${ruta}/pulls`, {
-    title: `Actualizar frontend del portal a ${sha.slice(0, 7)}`,
-    head: rama, base: 'master',
-    body: `Actualiza únicamente FRONTEND_COMMIT del Dockerfile a ${sha}.\n\n` +
+    title: `Probar frontend ${sha.slice(0, 7)} en QA`,
+    head: rama, base: 'qa',
+    body: `Actualiza FRONTEND_COMMIT de Dockerfile y Dockerfile.qa a ${sha}, únicamente en backend/qa.\n\n` +
       `Frontend: https://github.com/${FRONTEND}/commit/${sha}\n\n` +
       'Validación previa: pruebas de sincronización, lint, contratos API y compilación React.\n\n' +
-      'Revisión requerida: Lexim1. Verificar que este siga siendo el commit más reciente del frontend y cerrar los PR de sincronización anteriores que queden obsoletos.\n\n' +
-      'Al fusionar, Railway debe desplegar portal desde backend/master. Comprobar el despliegue SUCCESS y abrir el portal. No se fusiona automáticamente.',
+      'Revisión requerida por el equipo. Verificar que este siga siendo el commit más reciente de frontend/qa y cerrar propuestas obsoletas.\n\n' +
+      'Al fusionar, desplegar esta versión solo en Render QA. Probar el recorrido y aprobar qa-aprobado en ambos repositorios antes de proponer qa → master. No hay autofusión ni publicación a Railway desde este flujo.',
   })
   // GitHub impide solicitar a una persona revisar su propio PR.
   if (pr.user?.login !== 'Lexim1') {
@@ -90,7 +103,7 @@ export async function sincronizar({ sha, origen, fuente, backend }) {
 
 async function main() {
   if (!process.env.BACKEND_PR_TOKEN) throw new Error('Falta el secreto BACKEND_PR_TOKEN en Actions del frontend. Consulta docs/sincronizacion_railway.md.')
-  if (!process.env.FRONTEND_READ_TOKEN) throw new Error('Falta FRONTEND_READ_TOKEN para comprobar frontend/master.')
+  if (!process.env.FRONTEND_READ_TOKEN) throw new Error('Falta FRONTEND_READ_TOKEN para comprobar frontend/qa.')
   const resultado = await sincronizar({ sha: process.env.FRONTEND_SHA, origen: process.env.GITHUB_REPOSITORY,
     fuente: clienteGitHub(process.env.FRONTEND_READ_TOKEN), backend: clienteGitHub(process.env.BACKEND_PR_TOKEN) })
   console.log(JSON.stringify(resultado))

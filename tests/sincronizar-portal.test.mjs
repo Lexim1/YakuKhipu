@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { actualizarPin, sincronizar, FRONTEND } from '../scripts/sincronizar-portal.mjs'
+import { comprobar } from '../scripts/comprobar-version-qa.mjs'
 
 const sha = 'a'.repeat(40)
 const viejo = 'b'.repeat(40)
@@ -13,7 +14,7 @@ function entorno({ head = sha, texto = dockerfile, pulls = [], ramas = [], autor
     fuente: async () => ({ object: { sha: head } }),
     backend: async (metodo, ruta, datos) => {
       llamadas.push({ metodo, ruta, datos })
-      if (ruta.endsWith('/git/ref/heads/master')) return { object: { sha: viejo } }
+      if (ruta.endsWith('/git/ref/heads/qa')) return { object: { sha: viejo } }
       if (ruta.includes('/contents/Dockerfile')) return { content: Buffer.from(texto).toString('base64') }
       if (ruta.includes('/pulls?')) return pulls
       if (ruta.includes('/git/matching-refs')) return ramas
@@ -38,16 +39,18 @@ test('solo cambia el pin, preservando LF y CRLF; rechaza SHA y Dockerfile ambigu
   assert.throws(() => actualizarPin(dockerfile + dockerfile, sha))
 })
 
-test('crea un commit con un único archivo, rama nueva y PR con revisión, sin tocar master', async () => {
+test('propone ambos pins a backend/qa sin escribir ni proponer master', async () => {
   const e = entorno()
   const r = await sincronizar({ ...e, sha, origen: FRONTEND })
   assert.equal(r.estado, 'creado')
   const tree = e.llamadas.find((c) => c.ruta.endsWith('/git/trees')).datos
-  assert.deepEqual(tree.tree, [{ path: 'Dockerfile', mode: '100644', type: 'blob', sha: 'blob' }])
+  assert.deepEqual(tree.tree, ['Dockerfile', 'Dockerfile.qa'].map((path) => ({ path, mode: '100644', type: 'blob', sha: 'blob' })))
   const blob = e.llamadas.find((c) => c.ruta.endsWith('/git/blobs')).datos
   assert.equal(blob.content, dockerfile.replace(viejo, sha))
   const ref = e.llamadas.find((c) => c.ruta.endsWith('/git/refs')).datos.ref
-  assert.equal(ref, `refs/heads/chore/frontend-${sha}`)
+  assert.equal(ref, `refs/heads/chore/qa-frontend-${sha}`)
+  assert.equal(e.llamadas.find((c) => c.ruta.endsWith('/pulls')).datos.base, 'qa')
+  assert(!e.llamadas.some((c) => c.ruta.includes('heads/master') || c.ruta.includes('base=master')))
   assert(e.llamadas.some((c) => c.ruta.endsWith('/requested_reviewers')))
   assert(!e.llamadas.some((c) => c.metodo === 'PATCH' || c.ruta.endsWith('/merge')))
 })
@@ -73,7 +76,7 @@ test('un pin ya actualizado y un evento obsoleto no escriben al backend', async 
 })
 
 test('rechaza un repositorio distinto y una rama de reintento con cambios ajenos', async () => {
-  const e = entorno({ ramas: [{ ref: `refs/heads/chore/frontend-${sha}`, object: { sha: 'otro' } }] })
+  const e = entorno({ ramas: [{ ref: `refs/heads/chore/qa-frontend-${sha}`, object: { sha: 'otro' } }] })
   await assert.rejects(sincronizar({ ...e, sha, origen: 'otro/repo' }), /oficial/)
   const backend = async (m, r, d) => r.includes('/compare/')
     ? { files: [{ filename: 'otro.txt' }] } : e.backend(m, r, d)
@@ -84,4 +87,12 @@ test('si el token pertenece a Lexim1 no intenta solicitar autorrevisión', async
   const e = entorno({ autor: 'Lexim1' })
   await sincronizar({ ...e, sha, origen: FRONTEND })
   assert(!e.llamadas.some((c) => c.ruta.endsWith('/requested_reviewers')))
+})
+
+test('la aprobación exige el frontend exacto en el entorno qa', () => {
+  comprobar({ entorno: 'qa', frontend_commit: sha }, sha)
+  assert.throws(() => comprobar({ entorno: 'production', frontend_commit: sha }, sha))
+  assert.throws(() => comprobar({ entorno: 'qa', frontend_commit: viejo }, sha))
+  assert.throws(() => comprobar({ entorno: 'qa', backend_commit: sha }, sha))
+  assert.throws(() => comprobar({ entorno: 'qa', frontend_commit: 'master' }, 'master'))
 })
