@@ -11,6 +11,14 @@
 
 Dockerfile se prepara en QA con el mismo frontend que se prueba. Cambiarlo en qa no publica producción. No cambiar el pin solo en el PR final de master sin repetir QA.
 
+## Versiones nuevas y aprobaciones pendientes
+
+Cada push a frontend/qa reemplaza la ejecución QA anterior de esa misma rama, incluso si esperaba la aprobación funcional de una versión ya sustituida. Así la aprobación antigua no bloquea la creación del PR automático del backend para el candidato nuevo. Se conserva el mismo grupo de concurrencia para poder reemplazar ejecuciones anteriores a esta corrección.
+
+La versión nueva debe pasar sus propias comprobaciones y la aprobación qa-aprobado antes de poder promoverse a master. Cancelar una ejecución vieja no aprueba la nueva ni publica en Railway. Las ejecuciones de master y las comprobaciones de PR mantienen su comportamiento anterior; una ejecución manual no cancela el candidato QA activo.
+
+En PR internos creados por Lexim1 se solicita únicamente a CoffeLexus. La selección automática solo administra solicitudes de revisión, no aprueba ni fusiona cambios. El workflow no descarga ni ejecuta código de la propuesta y solo tiene permiso para gestionar sus metadatos.
+
 La automatización usa el secreto existente BACKEND_PR_TOKEN: solo YakuKhipu-Backend, Contents y Pull requests de escritura. El GITHUB_TOKEN del frontend no escribe en el otro repositorio. No imprimir tokens ni guardarlos en commits. Si falta o venció, corregirlo o preparar manualmente el mismo PR a backend/qa, manteniendo la revisión. No se recrea automáticamente un PR rechazado.
 
 Se necesitan además rulesets activos para master y qa, el entorno qa-aprobado con revisión obligatoria y sin bypass, y Render conectado a GitHub/qa. El detalle está en [la guía del backend](https://github.com/Lexim1/YakuKhipu-Backend/blob/qa/docs/flujo_qa_produccion.md).
