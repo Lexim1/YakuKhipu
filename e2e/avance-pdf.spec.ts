@@ -33,6 +33,9 @@ for (const final of ['listo', 'fallido'] as const) {
     await page.goto('/sunass/recepcion')
     const documento = page.getByRole('article', { name: 'PDF en seguimiento', exact: true })
     const pasos = documento.getByRole('list', { name: 'Estado del documento' }).getByRole('listitem')
+    await expect(pasos.nth(0)).toHaveText('📥Recibido')
+    await expect(pasos.nth(1)).toHaveText('🔎Leído por Yaku')
+    await expect(pasos.nth(2)).toHaveText('🔗Listo para vincular')
     await expect(pasos.nth(0)).toHaveAttribute('data-estado', 'hecho')
     await expect(pasos.nth(1)).toHaveAttribute('data-estado', 'pendiente')
     await expect(pasos.nth(2)).toHaveAttribute('data-estado', 'pendiente')
@@ -48,7 +51,11 @@ for (const final of ['listo', 'fallido'] as const) {
     estado = 'procesando'
     await page.clock.runFor(5_000)
     await expect(pasos.nth(1)).toHaveAttribute('data-estado', 'actual')
-    await expect(pasos.nth(1)).toHaveCSS('background-color', 'rgb(224, 242, 254)')
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await expect(pasos.nth(1)).toHaveCSS('animation-name', 'pulso-suave')
+    await expect(pasos.nth(1)).toHaveCSS('background-color', 'rgb(200, 241, 105)')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect(pasos.nth(1)).toHaveCSS('animation-name', 'none')
     await expect(dialogo.locator('input[type="date"]')).toHaveValue('2026-12-14')
 
     sinConexion = true
@@ -62,6 +69,7 @@ for (const final of ['listo', 'fallido'] as const) {
     await page.clock.runFor(5_000)
     await expect(pasos.nth(1)).toHaveAttribute('data-estado', final === 'listo' ? 'hecho' : 'error')
     await expect(pasos.nth(2)).toHaveAttribute('data-estado', final === 'listo' ? 'hecho' : 'pendiente')
+    await expect(pasos.nth(1)).toHaveText('🔎Leído por Yaku')
     await expect(pasos.nth(1)).toHaveCSS('background-color', final === 'listo' ? 'rgb(214, 245, 232)' : 'rgb(254, 226, 226)')
     await expect(page.getByText(/No se pudo actualizar el estado del PDF/)).toHaveCount(0)
     await expect(dialogo.locator('input[type="date"]')).toHaveValue('2026-12-14')

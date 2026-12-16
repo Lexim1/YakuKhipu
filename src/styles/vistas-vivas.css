@@ -376,17 +376,15 @@
 }
 
 .cinta-doc li.cinta-doc--actual {
-  background: #e0f2fe;
-  color: #075985;
+  background: var(--lima, #c8f169);
+  color: var(--verde-profundo, #10342c);
+  animation: pulso-suave 2.2s ease-in-out infinite;
 }
 
 .cinta-doc li.cinta-doc--error {
   background: #fee2e2;
   color: #991b1b;
 }
-
-.cinta-doc__texto { display: grid; gap: 2px; }
-.cinta-doc__texto small { font-size: 0.72rem; font-weight: 400; }
 
 .propuesta--yaku {
   align-items: center;
