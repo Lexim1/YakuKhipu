@@ -344,7 +344,7 @@ export async function cargarPdf(datos: FormData): Promise<void> {
 
 export function consultarCatalogoRecepcion(signal?: AbortSignal) {
   return pedirJson<{
-    empresas: { id: string; nombre: string }[]
+    empresas: { id: string; nombre: string; usuarios_activos?: number }[]
     analistas: CandidatoAsignacion[]
   }>('/api/recepcion/catalogos', { signal })
 }

@@ -4,6 +4,7 @@ import { Dialogo } from '../../../components/Dialogo'
 import { Contenido, MensajeError } from '../../../components/Mensajes'
 import { pedirJson } from '../../../services/api'
 import { useConsulta } from '../../../services/useConsulta'
+import { hoyIso } from '../../../services/fechas'
 import type { Expediente } from '../../../types/tramite'
 
 interface Accion { tipo: string; texto: string; requiere_documento: boolean }
@@ -17,7 +18,7 @@ export function RegistrarActuacion({ expediente, alCerrar, alGuardar, accionInic
   )
   const [tipo, setTipo] = useState(accionInicial ?? '')
   const [documento, setDocumento] = useState('')
-  const [fecha, setFecha] = useState('')
+  const [fecha, setFecha] = useState(hoyIso)
   const [detalle, setDetalle] = useState('')
   const [dias, setDias] = useState('')
   const [requisitos, setRequisitos] = useState('')
@@ -84,6 +85,7 @@ export function RegistrarActuacion({ expediente, alCerrar, alGuardar, accionInic
           <label className="campo">Fecha acreditada
             <input required={items.find((a) => a.tipo === tipo)?.requiere_documento} type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
           </label>
+          <p className="texto-pequeno texto-suave">Confirma la fecha del hecho acreditado antes de guardar.</p>
           <label className="campo">Detalle de la evidencia
             <textarea required={tipo === 'cerrar_expediente'} maxLength={2000} value={detalle} onChange={(e) => setDetalle(e.target.value)} />
           </label>
