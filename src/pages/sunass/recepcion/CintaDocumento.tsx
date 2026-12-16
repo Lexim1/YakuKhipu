@@ -12,16 +12,17 @@ export function CintaDocumento({ doc }: { doc: DocumentoRecibido }) {
   const lectura: EstadoPaso = listo ? 'hecho' : estado === 'fallido' ? 'error' : estado === 'procesando' ? 'actual' : 'pendiente'
   const pasos: { texto: string; emoji: string; estado: EstadoPaso }[] = [
     { texto: 'Recibido', emoji: '📥', estado: 'hecho' },
-    { texto: listo ? 'Texto disponible' : 'Extracción de texto', emoji: '🔎', estado: lectura },
+    { texto: 'Leído por Yaku', emoji: '🔎', estado: lectura },
     { texto: 'Listo para vincular', emoji: '🔗', estado: listo ? 'hecho' : 'pendiente' },
   ]
   return (
     <ol className="cinta-doc" aria-label="Estado del documento" aria-live="polite">
       {pasos.map((p) => (
         <li key={p.emoji} className={`cinta-doc--${p.estado}`} data-estado={p.estado}
+          aria-label={`${p.texto}: ${TEXTO_ESTADO[p.estado]}`}
           aria-current={p.estado === 'actual' ? 'step' : undefined}>
-          <span aria-hidden="true">{p.estado === 'hecho' ? '✓' : p.estado === 'error' ? '!' : p.emoji}</span>
-          <span className="cinta-doc__texto">{p.texto}<small>{TEXTO_ESTADO[p.estado]}</small></span>
+          <span aria-hidden="true">{p.emoji}</span>
+          {p.texto}
         </li>
       ))}
     </ol>
