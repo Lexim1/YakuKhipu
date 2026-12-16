@@ -83,10 +83,10 @@ test('rechaza un repositorio distinto y una rama de reintento con cambios ajenos
   await assert.rejects(sincronizar({ ...e, backend, sha, origen: FRONTEND }), /otros cambios/)
 })
 
-test('si el token pertenece a Lexim1 no intenta solicitar autorrevisión', async () => {
+test('un PR automático de Lexim1 solicita únicamente CoffeLexus, nunca autorrevisión', async () => {
   const e = entorno({ autor: 'Lexim1' })
   await sincronizar({ ...e, sha, origen: FRONTEND })
-  assert(!e.llamadas.some((c) => c.ruta.endsWith('/requested_reviewers')))
+  assert.deepEqual(e.llamadas.filter((c) => c.ruta.endsWith('/requested_reviewers')).map((c) => c.datos), [{ reviewers: ['CoffeLexus'] }])
 })
 
 test('la aprobación exige el frontend exacto en el entorno qa', () => {

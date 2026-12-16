@@ -12,7 +12,8 @@ permissions:
 
 concurrency:
   group: sincronizar-portal-${{ github.ref }}
-  cancel-in-progress: false
+  # Una aprobación pendiente del candidato anterior no debe bloquear el siguiente QA.
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/qa' }}
 
 jobs:
   validar:

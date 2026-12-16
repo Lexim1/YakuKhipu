@@ -94,10 +94,9 @@ export async function sincronizar({ sha, origen, fuente, backend }) {
       'Revisión requerida por el equipo. Verificar que este siga siendo el commit más reciente de frontend/qa y cerrar propuestas obsoletas.\n\n' +
       'Al fusionar, desplegar esta versión solo en Render QA. Probar el recorrido y aprobar qa-aprobado en ambos repositorios antes de proponer qa → master. No hay autofusión ni publicación a Railway desde este flujo.',
   })
-  // GitHub impide solicitar a una persona revisar su propio PR.
-  if (pr.user?.login !== 'Lexim1') {
-    await backend('POST', `${ruta}/pulls/${pr.number}/requested_reviewers`, { reviewers: ['Lexim1'] })
-  }
+  // Para PR de Lexim1, la revisora acordada es CoffeLexus; nunca solicitar autorrevisión.
+  const revisora = pr.user?.login?.toLowerCase() === 'lexim1' ? 'CoffeLexus' : 'Lexim1'
+  await backend('POST', `${ruta}/pulls/${pr.number}/requested_reviewers`, { reviewers: [revisora] })
   return { estado: 'creado', url: pr.html_url }
 }
 
