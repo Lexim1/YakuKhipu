@@ -143,12 +143,13 @@ function Formulario({ catalogos, documento, documentos, alCerrar, alIncorporar, 
               {' '}Coincidencia: «{elegido.clasificacion.evidencia}». Revisa el PDF y confirma abajo.
             </p>}
             <label className="campo">
-              Procedimiento
+              Tipo de procedimiento
               <select required value={procedimiento} onChange={(e) => setProcedimiento(e.target.value as Procedimiento)}>
-                <option value="">Confirma el procedimiento de la solicitud</option>
-                {(['CPI', 'UFI', 'RP'] as const).map((p) => <option key={p} value={p}>{NOMBRE_COMPLETO[p]}</option>)}
+                <option value="">Selecciona CPI, UFI o RP</option>
+                {(['CPI', 'UFI', 'RP'] as const).map((p) => <option key={p} value={p}>{p} · {NOMBRE_COMPLETO[p]}</option>)}
               </select>
             </label>
+            <p className="texto-pequeno texto-suave">Elige qué solicita el documento. Esta elección define el flujo del expediente; no es una etapa adicional.</p>
             <label className="campo">
               Fecha de ingreso según el cargo de Mesa de Partes
               <input type="date" value={fechaIngreso} onChange={(e) => setFechaIngreso(e.target.value)} required />

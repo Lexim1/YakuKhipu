@@ -17,43 +17,14 @@ import { useConsulta } from '../../services/useConsulta'
 import type { DocumentoRecibido } from '../../types/tramite'
 import { CargarPdf } from './recepcion/CargarPdf'
 import { IncorporarDialogo } from './recepcion/IncorporarDialogo'
+import { CintaDocumento } from './recepcion/CintaDocumento'
+import { useSeguimientoPdf } from './recepcion/useSeguimientoPdf'
 
 const CONFIANZA = {
   alta: { tono: 'ok', texto: 'Confianza alta', nivel: 3 },
   media: { tono: 'aviso', texto: 'Confianza media', nivel: 2 },
   baja: { tono: 'peligro', texto: 'Confianza baja', nivel: 1 },
 } as const
-
-/** En qué paso va el documento: recibido → leído → listo para vincular. */
-function pasoDocumento(doc: DocumentoRecibido) {
-  if (!doc.procesamiento_pdf) return 2
-  if (doc.procesamiento_pdf.estado === 'listo') return 2
-  if (doc.procesamiento_pdf.estado === 'fallido') return 0
-  return 1
-}
-
-function CintaDocumento({ doc }: { doc: DocumentoRecibido }) {
-  const paso = pasoDocumento(doc)
-  const pasos = [
-    { emoji: '📥', texto: 'Recibido' },
-    { emoji: '🔎', texto: 'Leído por Yaku' },
-    { emoji: '🔗', texto: 'Listo para vincular' },
-  ]
-  return (
-    <ol className="cinta-doc" aria-label={`Avance: ${pasos[paso].texto}`}>
-      {pasos.map((p, i) => (
-        <li
-          key={p.texto}
-          className={i < paso ? 'cinta-doc--hecho' : i === paso ? 'cinta-doc--actual' : undefined}
-          aria-current={i === paso ? 'step' : undefined}
-        >
-          <span aria-hidden="true">{p.emoji}</span>
-          {p.texto}
-        </li>
-      ))}
-    </ol>
-  )
-}
 
 /** Estado del PDF que procesa el worker del backend. */
 const ESTADO_PDF: Record<string, { tono: 'ok' | 'aviso' | 'peligro' | 'info'; texto: string }> = {
@@ -70,7 +41,8 @@ function listoParaIncorporar(doc: DocumentoRecibido) {
 
 export function Recepcion() {
   const versionDatos = useVersionTramites()
-  const [resultado, reintentar] = useConsulta((signal) => listarDocumentosRecibidos(signal), [versionDatos])
+  const [consulta, reintentar] = useConsulta((signal) => listarDocumentosRecibidos(signal), [versionDatos])
+  const [resultado, avisoSeguimiento] = useSeguimientoPdf(consulta)
   const [incorporando, setIncorporando] = useState<DocumentoRecibido | null>(null)
   const [viendo, setViendo] = useState<DocumentoRecibido | null>(null)
   const [mensaje, setMensaje] = useState<string | null>(null)
@@ -126,10 +98,11 @@ export function Recepcion() {
       <CargarPdf
         alCargar={(titulo) => {
           setDestinoId(null)
-          setMensaje(`${titulo}: PDF recibido. El texto se extrae en segundo plano; usa «Actualizar estado» para ver si ya está listo.`)
+          setMensaje(`${titulo}: PDF recibido. El avance se actualizará automáticamente mientras se extrae el texto.`)
           reintentar()
         }}
       />
+      {avisoSeguimiento && <p className="mensaje" role="status">{avisoSeguimiento}</p>}
 
       <Contenido resultado={resultado} reintentar={reintentar} textoCarga="Cargando documentos recibidos…">
         {({ items }) => {
