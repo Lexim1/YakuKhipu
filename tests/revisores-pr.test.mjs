@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 // Ejecuta el mismo código de metadatos del workflow, con API simulada y sin red.
-const yaml = readFileSync(new URL('../.github/workflows/revisores-lexim1.yml', import.meta.url), 'utf8')
+const yaml = readFileSync(new URL('../.github/workflows/revisores-lexim1.yml', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
 const bloque = yaml.split('          script: |\n')[1]
 assert(bloque, 'Debe existir el script de selección de revisora')
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
