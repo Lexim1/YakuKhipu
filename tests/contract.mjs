@@ -21,6 +21,10 @@ globalThis.fetch = async (url, options = {}) => {
 const mock = (method, path, body, status = 200, headers = {}) => fixtures.set(`${method} ${path}`, { body, status, headers })
 
 try {
+  const { hoyIso } = await server.ssrLoadModule('/src/services/fechas.ts')
+  assert.equal(hoyIso(new Date('2027-01-01T04:59:59Z')), '2026-12-31', 'El año cambia a medianoche de Perú')
+  assert.equal(hoyIso(new Date('2027-01-01T05:00:00Z')), '2027-01-01')
+  assert.equal(hoyIso(new Date('2028-03-01T02:00:00Z')), '2028-02-29', 'Se respeta el día bisiesto en Perú')
   const api = await server.ssrLoadModule('/src/services/api.ts')
   assert.equal(api.usarEjemplos, false)
   const { chatDisponible } = await server.ssrLoadModule('/src/agente/disponibilidad.ts')

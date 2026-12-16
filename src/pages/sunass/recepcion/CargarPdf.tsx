@@ -3,13 +3,7 @@ import { IconoDocumento } from '../../../components/Iconos'
 import { MensajeError } from '../../../components/Mensajes'
 import { cargarPdf, consultarCatalogoRecepcion } from '../../../services/tramites'
 import { obtenerEstadoServidor } from '../../../services/sesion'
-
-/** Fecha de hoy en formato del campo date: no se aceptan documentos con fecha futura. */
-function hoyIso() {
-  const hoy = new Date()
-  hoy.setMinutes(hoy.getMinutes() - hoy.getTimezoneOffset())
-  return hoy.toISOString().slice(0, 10)
-}
+import { hoyIso } from '../../../services/fechas'
 
 /**
  * Carga de un PDF recibido por Mesa de Partes. El backend lo guarda en un bucket privado y un proceso
@@ -17,7 +11,8 @@ function hoyIso() {
  */
 export function CargarPdf({ alCargar }: { alCargar: (titulo: string) => void }) {
   const [habilitada, setHabilitada] = useState<boolean | null>(null)
-  const [empresas, setEmpresas] = useState<{ id: string; nombre: string }[]>([])
+  const [empresas, setEmpresas] = useState<{ id: string; nombre: string; usuarios_activos?: number }[]>([])
+  const [epsId, setEpsId] = useState('')
   const [abierto, setAbierto] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -59,6 +54,7 @@ export function CargarPdf({ alCargar }: { alCargar: (titulo: string) => void }) 
     try {
       await cargarPdf(datos)
       formulario.reset()
+      setEpsId('')
       setAbierto(false)
       alCargar(String(datos.get('titulo')))
     } catch (err) {
@@ -97,11 +93,11 @@ export function CargarPdf({ alCargar }: { alCargar: (titulo: string) => void }) 
         </label>
         <label className="campo">
           Fecha del documento
-          <input name="fecha_documento" type="date" required max={hoyIso()} />
+          <input name="fecha_documento" type="date" required defaultValue={hoyIso()} max={hoyIso()} />
         </label>
         <label className="campo">
           EPS
-          <select name="eps_id" required defaultValue="">
+          <select name="eps_id" required value={epsId} onChange={(e) => setEpsId(e.target.value)}>
             <option value="" disabled>
               {empresas.length ? 'Elige la EPS' : 'No hay EPS disponibles'}
             </option>
@@ -113,6 +109,11 @@ export function CargarPdf({ alCargar }: { alCargar: (titulo: string) => void }) 
           </select>
         </label>
       </div>
+      <p className="texto-pequeno texto-suave">Se sugiere la fecha de hoy. Cámbiala si el documento tiene otra fecha.</p>
+      {empresas.find((e) => e.id === epsId)?.usuarios_activos === 0 && (
+        <p className="mensaje">Esta EPS no tiene usuarios activos registrados. Se puede cargar el documento, pero para consultarlo desde el espacio EPS se debe habilitar una cuenta vinculada a esta empresa.</p>
+      )}
+      <p className="texto-pequeno texto-suave">Cada usuario EPS consulta los expedientes de su propia empresa. Asociar la EPS no crea su cuenta, no envía un correo ni acredita una notificación o lectura.</p>
       <label className="campo">
         Archivo PDF
         <input name="archivo" type="file" accept=".pdf,application/pdf" required />

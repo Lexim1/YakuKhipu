@@ -13,13 +13,8 @@ import { useConsulta } from '../../services/useConsulta'
 import type { RespuestaInformada, SiguienteAccionEps, TramiteEps } from '../../types/eps'
 import { NOMBRE_PROCEDIMIENTO } from '../../types/tramite'
 import { textoFechaLimite, tonoPlazo, valorPlazo } from './plazos'
+import { hoyIso } from '../../services/fechas'
 import { NavegacionEps } from './comun'
-
-function hoyIso() {
-  const hoy = new Date()
-  const dos = (n: number) => String(n).padStart(2, '0')
-  return `${hoy.getFullYear()}-${dos(hoy.getMonth() + 1)}-${dos(hoy.getDate())}`
-}
 
 function nuevaClave() {
   return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`
