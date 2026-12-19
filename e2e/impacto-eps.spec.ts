@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
-test('Ficha EPS conserva sus fuentes y simula impacto sin escrituras', async ({ page }, info) => {
+test('Ficha EPS conserva sus fuentes y excluye las cifras ilustrativas', async ({ page }) => {
   const escrituras: string[] = []
   const empresas = [{ id: 'eps-uno', nombre: 'EPS de práctica Uno' }, { id: 'eps-dos', nombre: 'EPS de práctica Dos' }]
   if (process.env.QA_LOCAL_DIST === 'true') {
@@ -29,28 +29,13 @@ test('Ficha EPS conserva sus fuentes y simula impacto sin escrituras', async ({ 
   })
   await page.goto('/sunass/ficha-eps')
   const panel = page.getByRole('region', { name: 'Impacto social y equidad de género' })
-  await expect(panel).toBeVisible()
-  await expect(panel).toContainText('EPS de práctica Uno')
-  await expect(panel.getByRole('status').filter({ hasText: 'Nivel:' })).toContainText('Nivel: Alerta')
-  const control = panel.getByRole('slider')
-  await expect(control).toHaveValue('8')
-  await expect(panel.getByTestId('impacto-horas')).toHaveText(/\+3[.,]5 h/)
-  await control.focus()
-  await control.press('Home')
-  await expect(control).toHaveValue('1')
-  await expect(panel.getByRole('status').filter({ hasText: 'Nivel:' })).toContainText('Nivel: Manejable')
-  await control.press('End')
-  await expect(control).toHaveValue('30')
-  await expect(panel.getByRole('status').filter({ hasText: 'Nivel:' })).toContainText('Nivel: Crítico')
-  await expect(panel).toContainText('Déficit crítico')
+  await expect(page.getByRole('heading', { name: 'Ficha 360 de EPS' })).toBeVisible()
   await page.getByRole('combobox').selectOption('eps-dos')
-  await expect(panel).toContainText('EPS de práctica Dos')
-  await expect(control).toHaveValue('8')
   await expect(page.getByRole('heading', { name: 'Fondos y reservas', exact: true })).toBeVisible()
   await expect(page.getByText('12345', { exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Expediente con fuente' })).toHaveAttribute('href', '/sunass/expedientes/caso-qa')
   await expect(page.getByText('ds05_fondo.csv', { exact: true })).toBeVisible()
+  await expect(panel).toHaveCount(0)
   expect(escrituras).toEqual([])
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-  await panel.screenshot({ path: info.outputPath('impacto-eps.png') })
 })

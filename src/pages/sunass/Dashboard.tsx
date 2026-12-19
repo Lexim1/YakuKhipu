@@ -127,15 +127,7 @@ export function Dashboard() {
   useContextoAgente({
     espacio: 'Espacio SUNASS · Dashboard',
     cartera: true,
-    preguntas: [
-      {
-        pregunta: '¿Qué expedientes están próximos a vencer?',
-        respuesta:
-          'En esta demostración, RP-2026-0002 y UFI-2026-0001 están por vencer. Consulta sus plazos en el expediente.',
-        fuentes: ['Dashboard · tiempos por etapa (simulado)'],
-        palabras: ['demora', 'etapa', 'tiempo'],
-      },
-    ],
+    preguntas: [],
   })
 
   return (
@@ -317,7 +309,7 @@ export function Dashboard() {
                   </li>
                 ))}
               </ul>
-              <AvisoSimulado texto=" Datos del sprint y su actualización importados en PostgreSQL; los registros ficticios siguen identificados como muestra. No acreditan beneficios ejecutados." />
+              {finanzas.simulado && <AvisoSimulado texto="Los registros de muestra de QA no acreditan beneficios ejecutados." />}
             </>
           )
         }}

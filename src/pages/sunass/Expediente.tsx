@@ -58,7 +58,7 @@ function preguntasDe(e: TipoExpediente): PreguntaAgente[] {
       palabras: ['etapa', 'donde esta', 'quien lo tiene'],
     },
   ]
-  if (e.id !== 'CPI-2026-0007') return base
+  if (!usarEjemplos || e.id !== 'CPI-2026-0007') return base
   return [
     {
       pregunta: '¿Qué cambió en la solicitud?',

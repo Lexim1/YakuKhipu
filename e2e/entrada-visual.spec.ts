@@ -19,6 +19,7 @@ test('landing: diseño adaptable y enlaces existentes', async ({ page }, info) =
   await expect(page.getByRole('link', { name: /Iniciar sesión/ })).toHaveAttribute('href', '/api/auth/login')
   await expect(page.locator('.inicio-procesos article')).toHaveCount(3)
   await expect(page.locator('.inicio-khipu li')).toHaveCount(4)
+  await expect(page.getByText(/Datos ilustrativos|medidores aprobados|Referencia visual/)).toHaveCount(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   await page.screenshot({ path: info.outputPath('landing.png'), fullPage: true })
   await page.getByRole('searchbox').fill('Tacna')
