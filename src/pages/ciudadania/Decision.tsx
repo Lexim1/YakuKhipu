@@ -222,7 +222,7 @@ export function FichaDecision({ d }: { d: DecisionPublica }) {
             ¿A quién llega esta inversión?
           </TituloIcono>
           <p className="texto-pequeno texto-suave">
-            Cada dato muestra su estado y su fuente. Los marcados como «Simulado» son datos de demostración.
+            Cada dato muestra su estado y su fuente.
           </p>
         </div>
         {d.impacto.length === 0 ? (

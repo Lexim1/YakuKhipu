@@ -149,22 +149,7 @@ export function Decisiones() {
   useContextoAgente({
     espacio: 'Consulta ciudadana',
     publico: true,
-    preguntas: [
-      {
-        pregunta: '¿Qué se aprobó para Tacna?',
-        respuesta:
-          'Sunass autorizó a EPS Tacna incluir 19 935 medidores en su plan de inversiones, por S/ 3 817 752: 12 527 reemplazan medidores antiguos y 7 408 son nuevas instalaciones.',
-        fuentes: ['RCD 032-2026'],
-        palabras: ['tacna', 'aprobo', 'medidores'],
-      },
-      {
-        pregunta: '¿Cómo opino sobre las tarifas de Altiplano?',
-        respuesta:
-          'La audiencia pública es el 3 de diciembre y puedes enviar comentarios hasta el 10 de diciembre por el canal indicado en la convocatoria. Participar es opcional. (Caso simulado.)',
-        fuentes: ['Convocatoria · simulado'],
-        palabras: ['altiplano', 'opino', 'opinar', 'audiencia', 'tarifa'],
-      },
-    ],
+    preguntas: [],
   })
 
   function irAPagina(nueva: number) {
