@@ -36,7 +36,7 @@ export function escucharSesionPerdida(fn: () => void): () => void {
 }
 
 /** true cuando el equipo elige explícitamente los ejemplos simulados (solo desarrollo). */
-export const usarEjemplos = import.meta.env.VITE_USAR_EJEMPLOS === 'true'
+export const usarEjemplos = import.meta.env.DEV && import.meta.env.VITE_USAR_EJEMPLOS === 'true'
 
 /**
  * Origen de la API. Vacío (lo recomendado) = mismo origen: en desarrollo Vite reenvía /api al backend y en la
