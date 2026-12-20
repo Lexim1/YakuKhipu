@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { IconoEdificio, IconoFlecha, IconoOjo, IconoPersonas } from '../components/Iconos'
 import { MensajeError } from '../components/Mensajes'
@@ -22,6 +23,30 @@ function destino(sesion: Sesion, volver: string | null) {
   return INICIO_PERFIL[sesion.perfil]
 }
 
+// Al volver de Keycloak con «acceso=fallido» la sesión del proveedor ya quedó abierta, así que un segundo
+// intento no vuelve a pedir la clave. Se reintenta una sola vez por ventana de tiempo para no entrar en bucle:
+// si vuelve a fallar (por ejemplo, una cuenta sin permisos), se muestra el mensaje.
+const CLAVE_REINTENTO = 'yakukhipu-reintento-ingreso'
+const VENTANA_REINTENTO_MS = 2 * 60 * 1000
+
+function puedeReintentar() {
+  try {
+    const previo = Number(sessionStorage.getItem(CLAVE_REINTENTO) ?? 0)
+    return !(previo > 0 && Date.now() - previo < VENTANA_REINTENTO_MS)
+  } catch {
+    return false
+  }
+}
+
+function marcarReintento(valor: number | null) {
+  try {
+    if (valor === null) sessionStorage.removeItem(CLAVE_REINTENTO)
+    else sessionStorage.setItem(CLAVE_REINTENTO, String(valor))
+  } catch {
+    // Sin almacenamiento no se reintenta.
+  }
+}
+
 /** Ondas decorativas del panel de la marca. */
 function Ondas() {
   return (
@@ -39,6 +64,20 @@ export function Ingreso() {
   const [parametros] = useSearchParams()
   const volver = parametros.get('volver')
   const accesoFallido = parametros.get('acceso') === 'fallido'
+  const [reintento] = useState(() => accesoFallido && !usarEjemplos && puedeReintentar())
+
+  useEffect(() => {
+    if (estado !== 'listo') return
+    if (sesion) {
+      marcarReintento(null)
+      return
+    }
+    if (reintento) {
+      marcarReintento(Date.now())
+      window.location.replace(URL_INGRESO_INSTITUCIONAL)
+    }
+  }, [estado, sesion, reintento])
+
   if (estado === 'listo' && sesion) return <Navigate to={destino(sesion, volver)} replace />
 
   return (
@@ -114,14 +153,20 @@ export function Ingreso() {
                 <p className="acceso__subtitulo">Continúa con tu cuenta de SUNASS o de tu EPS. Tu perfil te llevará a las tareas que te corresponden.</p>
               </div>
 
-              {volver && !sesion && (
+              {volver && !sesion && !accesoFallido && (
                 <p className="mensaje" role="status">
                   Inicia sesión para continuar.
                 </p>
               )}
 
-              {accesoFallido && (
-                <MensajeError mensaje="No se completó el ingreso. Si tu cuenta ya fue habilitada en YakuKhipu, vuelve a intentarlo." />
+              {accesoFallido && reintento && (
+                <p className="mensaje" role="status">
+                  Completando tu ingreso…
+                </p>
+              )}
+
+              {accesoFallido && !reintento && (
+                <MensajeError mensaje="No se completó el ingreso. Puede que tu cuenta aún no esté habilitada en YakuKhipu o que el ingreso haya vencido. Vuelve a intentarlo; si continúa, pide a la administración del portal que revise tu acceso." />
               )}
 
               <div className="acceso__formulario">
