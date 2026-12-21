@@ -66,3 +66,19 @@ test('Sin retorno fallido no se redirige solo a Keycloak', async ({ page }) => {
   expect(ingresos).toHaveLength(0)
   await expect(page.getByText(/No se completó el ingreso/)).toHaveCount(0)
 })
+
+for (const [caso, falla] of [
+  ['lanza un error', `Storage.prototype.setItem = function () { throw new Error('bloqueado') }`],
+  ['no guarda nada', `Storage.prototype.setItem = function () {}`],
+] as const) {
+  test(`Si el navegador ${caso} al guardar la marca, no reintenta y deja ingresar a mano`, async ({ page }) => {
+    await page.addInitScript(falla)
+    const ingresos = await simular(page, { sesion: () => null, alVolver: () => '/?acceso=fallido' })
+    await page.goto('/?acceso=fallido')
+    await expect(page.getByText(/No se completó el ingreso/)).toBeVisible()
+    await expect(page.getByRole('link', { name: /Ingresar al Portal/ }).first()).toBeVisible()
+    await page.waitForTimeout(1500)
+    expect(ingresos.length).toBeLessThanOrEqual(1)
+    expect(ingresos).toHaveLength(0)
+  })
+}

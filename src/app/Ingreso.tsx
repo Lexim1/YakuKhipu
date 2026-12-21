@@ -29,7 +29,21 @@ function destino(sesion: Sesion, volver: string | null) {
 const CLAVE_REINTENTO = 'yakukhipu-reintento-ingreso'
 const VENTANA_REINTENTO_MS = 2 * 60 * 1000
 
+/** true si el navegador deja guardar y leer la marca; si no, no se reintenta (sin marca habría bucle). */
+function almacenamientoDisponible() {
+  try {
+    const prueba = `${CLAVE_REINTENTO}-prueba`
+    sessionStorage.setItem(prueba, '1')
+    const ok = sessionStorage.getItem(prueba) === '1'
+    sessionStorage.removeItem(prueba)
+    return ok
+  } catch {
+    return false
+  }
+}
+
 function puedeReintentar() {
+  if (!almacenamientoDisponible()) return false
   try {
     const previo = Number(sessionStorage.getItem(CLAVE_REINTENTO) ?? 0)
     return !(previo > 0 && Date.now() - previo < VENTANA_REINTENTO_MS)
@@ -38,12 +52,18 @@ function puedeReintentar() {
   }
 }
 
-function marcarReintento(valor: number | null) {
+/** Guarda (o borra) la marca del reintento y comprueba que quedó guardada. Si no se puede guardar, devuelve false:
+ *  sin marca no hay forma de evitar el bucle, así que no se reintenta y la persona ingresa con el botón. */
+function marcarReintento(valor: number | null): boolean {
   try {
-    if (valor === null) sessionStorage.removeItem(CLAVE_REINTENTO)
-    else sessionStorage.setItem(CLAVE_REINTENTO, String(valor))
+    if (valor === null) {
+      sessionStorage.removeItem(CLAVE_REINTENTO)
+      return true
+    }
+    sessionStorage.setItem(CLAVE_REINTENTO, String(valor))
+    return sessionStorage.getItem(CLAVE_REINTENTO) === String(valor)
   } catch {
-    // Sin almacenamiento no se reintenta.
+    return false
   }
 }
 
@@ -72,10 +92,8 @@ export function Ingreso() {
       marcarReintento(null)
       return
     }
-    if (reintento) {
-      marcarReintento(Date.now())
-      window.location.replace(URL_INGRESO_INSTITUCIONAL)
-    }
+    // Solo se reintenta si la marca quedó guardada; si no, la persona sigue con el botón «Ingresar al Portal».
+    if (reintento && marcarReintento(Date.now())) window.location.replace(URL_INGRESO_INSTITUCIONAL)
   }, [estado, sesion, reintento])
 
   if (estado === 'listo' && sesion) return <Navigate to={destino(sesion, volver)} replace />
