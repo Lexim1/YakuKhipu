@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useContextoAgente } from '../../agente/useAgente'
 import { AvisoSimulado } from '../../components/AvisoSimulado'
@@ -8,8 +8,11 @@ import { Anillo, Burbuja, OlaAnimada } from '../../components/Graficos'
 import { Gotita } from '../../components/Gotita'
 import { IconoAtras, IconoCheck, IconoDocumento } from '../../components/Iconos'
 import { Contenido, MensajeError, SinResultados } from '../../components/Mensajes'
+import { ErrorApi } from '../../services/api'
+import { guardarBorradorAviso, leerBorradorAviso, olvidarBorradorAviso, type BorradorAviso } from '../../services/borradorAviso'
 import { informarRespuesta, obtenerTramiteEps } from '../../services/eps'
 import { useConsulta } from '../../services/useConsulta'
+import { useSesion } from '../../sesion/useSesion'
 import type { RespuestaInformada, SiguienteAccionEps, TramiteEps } from '../../types/eps'
 import { NOMBRE_PROCEDIMIENTO } from '../../types/tramite'
 import { textoFechaLimite, tonoPlazo, valorPlazo } from './plazos'
@@ -132,27 +135,44 @@ interface FormularioProps {
   tramite: TramiteEps
   accion: SiguienteAccionEps
   faltan: number
+  /** Cuenta que escribe, para que el borrador no lo vea otra. */
+  usuarioId: string
+  /** Lo que se escribió antes de que venciera la sesión. */
+  borrador: BorradorAviso | null
   alInformar: (actualizado: TramiteEps) => void
   alCancelar: () => void
 }
 
+type CampoAviso = 'documento' | 'fecha' | 'confirmado'
+
 /** Formulario para informar que la respuesta ya se presentó por el canal oficial. */
-function FormularioInformar({ tramite, accion, faltan, alInformar, alCancelar }: FormularioProps) {
+function FormularioInformar({ tramite, accion, faltan, usuarioId, borrador, alInformar, alCancelar }: FormularioProps) {
   const ids = useId()
   const clave = useRef(nuevaClave())
-  const [documento, setDocumento] = useState('')
-  const [fecha, setFecha] = useState(hoyIso())
-  const [cargo, setCargo] = useState('')
+  const [documento, setDocumento] = useState(borrador?.documento ?? '')
+  const [fecha, setFecha] = useState(borrador?.fecha ?? hoyIso())
+  const [cargo, setCargo] = useState(borrador?.cargo ?? '')
   const [confirmado, setConfirmado] = useState(false)
   const [enviando, setEnviando] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<{ mensaje: string; campo?: CampoAviso } | null>(null)
+  const idError = `${ids}-error`
+
+  /** Muestra qué corregir y lleva a la persona al campo. */
+  function pedirCorreccion(campo: CampoAviso, mensaje: string) {
+    setError({ campo, mensaje })
+    document.getElementById(`${ids}-${campo}`)?.focus()
+  }
+
+  /** Marca el campo con error y lo une a su mensaje para el lector de pantalla. */
+  const marca = (campo: CampoAviso) =>
+    error?.campo === campo ? { 'aria-invalid': true, 'aria-describedby': idError } : {}
 
   async function enviar(e: FormEvent) {
     e.preventDefault()
     if (enviando) return
-    if (!documento.trim()) return setError('Escribe el número del documento con que respondiste.')
-    if (!fecha || fecha > hoyIso()) return setError('La fecha de presentación no puede ser posterior a hoy.')
-    if (!confirmado) return setError(`Confirma que ya presentaste la ${accion.etiqueta.toLowerCase()} por ${accion.canal}.`)
+    if (!documento.trim()) return pedirCorreccion('documento', 'Escribe el número del documento con que respondiste.')
+    if (!fecha || fecha > hoyIso()) return pedirCorreccion('fecha', fecha ? 'La fecha de presentación no puede ser posterior a hoy.' : 'Indica la fecha de presentación.')
+    if (!confirmado) return pedirCorreccion('confirmado', `Confirma que ya presentaste la ${accion.etiqueta.toLowerCase()} por ${accion.canal}.`)
     setError(null)
     setEnviando(true)
     try {
@@ -169,7 +189,11 @@ function FormularioInformar({ tramite, accion, faltan, alInformar, alCancelar }:
       )
       alInformar(actualizado)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No pudimos registrar tu respuesta. Inténtalo otra vez.')
+      // Con la sesión vencida el portal lleva al ingreso: se guarda lo escrito para recuperarlo al volver.
+      if (err instanceof ErrorApi && err.estado === 401) {
+        guardarBorradorAviso(usuarioId, tramite.id, { tarea: accion.titulo, documento, fecha, cargo })
+      }
+      setError({ mensaje: err instanceof Error ? err.message : 'No pudimos registrar tu respuesta. Inténtalo otra vez.' })
       setEnviando(false)
     }
   }
@@ -186,6 +210,11 @@ function FormularioInformar({ tramite, accion, faltan, alInformar, alCancelar }:
         Indica el oficio que presentaste por {accion.canal}. Este aviso queda pendiente de verificación:
         Sunass deberá incorporar el documento y contrastarlo antes de validarlo.
       </p>
+      {borrador && (
+        <p className="eps-alerta-suave" role="status">
+          Tu sesión venció y el aviso no se envió. Recuperamos lo que escribiste: revísalo, confirma y envíalo otra vez.
+        </p>
+      )}
       {faltan > 0 && (
         <p className="eps-alerta-suave" role="note">
           Aún tienes {faltan} {faltan === 1 ? 'punto' : 'puntos'} sin marcar en tu lista. Si ya los incluiste, puedes
@@ -203,6 +232,7 @@ function FormularioInformar({ tramite, accion, faltan, alInformar, alCancelar }:
           required
           maxLength={120}
           autoComplete="off"
+          {...marca('documento')}
         />
       </label>
       <label className="campo" htmlFor={`${ids}-fecha`}>
@@ -214,6 +244,7 @@ function FormularioInformar({ tramite, accion, faltan, alInformar, alCancelar }:
           max={hoyIso()}
           onChange={(e) => setFecha(e.target.value)}
           required
+          {...marca('fecha')}
         />
       </label>
       <label className="campo" htmlFor={`${ids}-cargo`}>
@@ -227,10 +258,20 @@ function FormularioInformar({ tramite, accion, faltan, alInformar, alCancelar }:
         />
       </label>
       <label className="casilla">
-        <input type="checkbox" checked={confirmado} onChange={(e) => setConfirmado(e.target.checked)} />
+        <input
+          id={`${ids}-confirmado`}
+          type="checkbox"
+          checked={confirmado}
+          onChange={(e) => setConfirmado(e.target.checked)}
+          {...marca('confirmado')}
+        />
         Ya presenté la {accion.etiqueta.toLowerCase()} por {accion.canal}.
       </label>
-      {error && <MensajeError mensaje={error} />}
+      {error && (
+        <div id={idError}>
+          <MensajeError mensaje={error.mensaje} />
+        </div>
+      )}
       <div className="dialogo__acciones">
         <button type="button" className="boton boton--secundario" onClick={alCancelar} disabled={enviando}>
           Cancelar
@@ -272,9 +313,14 @@ function RespuestaRegistrada({ id, respuesta }: { id: string; respuesta: Respues
 
 function PrepararRespuesta({ tramite, accion }: { tramite: TramiteEps; accion: SiguienteAccionEps }) {
   const navegar = useNavigate()
+  const usuarioId = useSesion().sesion?.usuario_id ?? ''
+  const [borrador, setBorrador] = useState(() => leerBorradorAviso(usuarioId, tramite.id, accion.titulo))
   const [listos, setListos] = useState(() => new Set(accion.requisitos.filter((r) => r.preparado).map((r) => r.id)))
-  const [dialogo, setDialogo] = useState<'resumen' | 'informar' | null>(null)
+  const [dialogo, setDialogo] = useState<'resumen' | 'informar' | null>(borrador ? 'informar' : null)
   const [informada, setInformada] = useState<RespuestaInformada | null>(null)
+
+  // Lo recuperado ya está en pantalla: no hace falta dejarlo guardado.
+  useEffect(() => olvidarBorradorAviso(usuarioId, tramite.id), [usuarioId, tramite.id])
 
   function alternar(id: string) {
     setListos((actual) => {
@@ -446,6 +492,7 @@ function PrepararRespuesta({ tramite, accion }: { tramite: TramiteEps; accion: S
         sinCabecera={informada != null}
         alCerrar={() => {
           setDialogo(null)
+          setBorrador(null)
           // Con la respuesta registrada, esta pantalla ya no tiene tarea: se continúa en el seguimiento.
           if (informada) navegar(rutaSeguimiento)
         }}
@@ -457,8 +504,13 @@ function PrepararRespuesta({ tramite, accion }: { tramite: TramiteEps; accion: S
             tramite={tramite}
             accion={accion}
             faltan={accion.requisitos.length - listos.size}
+            usuarioId={usuarioId}
+            borrador={borrador}
             alInformar={(t) => setInformada(t.respuesta_informada)}
-            alCancelar={() => setDialogo(null)}
+            alCancelar={() => {
+              setDialogo(null)
+              setBorrador(null)
+            }}
           />
         )}
       </Dialogo>

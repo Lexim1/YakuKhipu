@@ -14,6 +14,12 @@
   text-decoration: underline;
 }
 
+/* Campo por corregir en el aviso de presentación */
+.campo input[aria-invalid='true'] {
+  border-color: var(--color-peligro);
+  outline-color: var(--color-peligro);
+}
+
 /* Franja destacada: tarea pendiente o respuesta presentada */
 .eps-franja {
   display: flex;
