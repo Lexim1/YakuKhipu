@@ -246,7 +246,7 @@ export function Dashboard() {
                 <section className="tarjeta" aria-labelledby="titulo-demora">
                   <div className="fila-chips" style={{ justifyContent: 'space-between' }}>
                     <TituloIcono id="titulo-demora" emoji="🐢" color="durazno">¿Dónde se demora el trámite?</TituloIcono>
-                    <Chip tono="info">Datos D3 importados</Chip>
+                    <Chip tono={finanzas.simulado ? 'aviso' : 'info'}>{finanzas.simulado ? 'Datos de práctica' : 'Datos con fuente'}</Chip>
                   </div>
                   <p className="texto-pequeno texto-suave">Promedio de días calendario entre hitos con fechas registradas; no es plazo legal</p>
                   <DemoraPorEtapa etapas={finanzas.demora_por_etapa} />
@@ -255,7 +255,7 @@ export function Dashboard() {
                 <section className="tarjeta" aria-labelledby="titulo-mes">
                   <div className="fila-chips" style={{ justifyContent: 'space-between' }}>
                     <TituloIcono id="titulo-mes" emoji="📅" color="lila">Trámites resueltos por mes</TituloIcono>
-                    <Chip tono="info">Datos D3 importados</Chip>
+                    <Chip tono={finanzas.simulado ? 'aviso' : 'info'}>{finanzas.simulado ? 'Datos de práctica' : 'Datos con fuente'}</Chip>
                   </div>
                   <ResueltosPorMes meses={finanzas.resueltos_por_mes} />
                 </section>

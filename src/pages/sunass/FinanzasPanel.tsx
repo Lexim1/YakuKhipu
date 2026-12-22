@@ -5,6 +5,17 @@ import { Gotita } from '../../components/Gotita'
 import { Chip } from '../../components/Chip'
 import { soles, type ResumenFinanzas } from '../../services/finanzas'
 
+/**
+ * Texto de origen del panel. Sale del contrato (`simulado`, `fuente`, `cobertura`):
+ * solo se habla de práctica cuando la respuesta lo marca, y nunca se afirma muestra sobre datos documentales.
+ */
+function notaOrigen(datos: Pick<ResumenFinanzas, 'simulado' | 'fuente' | 'cobertura'>) {
+  const ambito = `${datos.cobertura.eps} EPS visibles para tu perfil. Montos en soles.`
+  const fuente = datos.fuente?.trim()
+  if (datos.simulado) return `${fuente ? fuente + ' · ' : ''}${ambito} Registros de práctica: no acreditan información oficial.`
+  return `${fuente ? 'Fuente: ' + fuente + ' · ' : ''}${ambito}`
+}
+
 export function FinanzasPanel({ datos }: { datos: ResumenFinanzas }) {
   const [todosLosMeses, setTodosLosMeses] = useState(false)
   const meses = todosLosMeses ? datos.fondos : datos.fondos.slice(-6)
@@ -14,9 +25,9 @@ export function FinanzasPanel({ datos }: { datos: ResumenFinanzas }) {
     <section className="columna" aria-labelledby="titulo-financiero">
       <div className="panel-financiero__cabecera">
         <TituloIcono id="titulo-financiero" emoji="💰" color="limon">¿Cómo van las inversiones de las EPS?</TituloIcono>
-        <Chip tono="info">D3 importado · corte {datos.corte}</Chip>
+        <Chip tono={datos.simulado ? 'aviso' : 'info'}>{datos.simulado ? 'Datos de práctica' : 'Datos con fuente'} · corte {datos.corte}</Chip>
       </div>
-      <p className="nota">{datos.fuente} · {datos.cobertura.eps} EPS visibles para tu perfil. Montos en soles; datos de muestra, sin conexión al SIA.</p>
+      <p className="nota">{notaOrigen(datos)}</p>
       <div className="panel-financiero">
         <section className="tarjeta" aria-labelledby="titulo-ejecucion">
           <div className="panel-financiero__resumen">
