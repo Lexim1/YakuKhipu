@@ -8,8 +8,9 @@ import type { ListaPaginada } from '../types/tramite'
 import type { NuevaRespuesta, TramiteEps, TramiteEpsResumen } from '../types/eps'
 
 // En modo de ejemplos, las respuestas informadas viven en memoria mientras la pestaña esté abierta.
-const fichas = new Map([...FICHAS_EPS, ...FICHAS_EPS_OTROS_ESTADOS].map((f) => [f.id, f]))
-const enLista = new Set(FICHAS_EPS.map((f) => f.id))
+// Fuera de ese modo quedan vacíos, y la compilación publicada no incluye los ejemplos.
+const fichas = new Map((usarEjemplos ? [...FICHAS_EPS, ...FICHAS_EPS_OTROS_ESTADOS] : []).map((f) => [f.id, f]))
+const enLista = new Set((usarEjemplos ? FICHAS_EPS : []).map((f) => f.id))
 /** Respuestas ya registradas por clave de idempotencia: repetir el mismo envío devuelve el mismo resultado. */
 const enviosRegistrados = new Map<string, TramiteEps>()
 

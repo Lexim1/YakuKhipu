@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { useContextoAgente } from '../../agente/useAgente'
 import { AvisoSimulado } from '../../components/AvisoSimulado'
+import { Chip } from '../../components/Chip'
 import { Anillo, Burbuja, ContadorAnimado, Saludo, TituloIcono } from '../../components/Graficos'
 import { Gotita } from '../../components/Gotita'
 import { IconoCheck, IconoFlecha } from '../../components/Iconos'
@@ -217,7 +218,9 @@ export function MisTramites() {
                           color={t.id.startsWith('UFI') ? 'rosa' : t.id.startsWith('RP') ? 'limon' : 'cielo'}
                         />
                         <span className="eps-fila__texto">
-                          <span className="eps-fila__titulo">{t.titulo}</span>
+                          <span className="eps-fila__titulo">
+                            {t.titulo} {t.simulado && <Chip tono="agente">Simulado</Chip>}
+                          </span>
                           <span className="eps-fila__detalle">
                             {t.id} · {t.detalle}
                           </span>
@@ -232,7 +235,7 @@ export function MisTramites() {
               </section>
 
               {items.some((t) => t.simulado) && (
-                <AvisoSimulado texto="Los trámites son ejemplos de demostración; el de medidores se basa en el expediente de EPS Tacna." />
+                <AvisoSimulado texto="Los trámites marcados como «Simulado» son ejemplos de práctica." />
               )}
             </>
           )
