@@ -48,8 +48,6 @@
 .inicio-yaku { margin-top: 50px; background: linear-gradient(110deg, #d5efff, #ceeede 55%, #ebdfff); display: flex; align-items: center; gap: 25px; border-radius: 28px; padding: 25px 35px; }
 .inicio-yaku h2 { text-align: left; }
 .inicio-yaku p { color: #637969; font-size: .85rem; margin: 8px 0; }
-.inicio-preguntas { display: flex; gap: 7px; flex-wrap: wrap; margin: 14px 0; }
-.inicio-preguntas a { background: #fffc; padding: 6px 10px; text-decoration: none; border-radius: 20px; font-size: .65rem; }
 .inicio-pie { text-align: center; padding: 30px 24px; font-size: .7rem; color: #637969; }
 .inicio-pie p { margin: 5px 0 12px; }
 .inicio-publico a:focus-visible, .inicio-publico button:focus-visible { outline: 3px solid var(--color-foco); outline-offset: 4px; }
