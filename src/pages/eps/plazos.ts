@@ -7,9 +7,17 @@ function dias(n: number) {
   return `${n} ${n === 1 ? 'día hábil' : 'días hábiles'}`
 }
 
-/** «Vence en 2 días hábiles», «Vence hoy» o «Venció hace 1 día hábil». */
-export function textoPlazo(diasRestantes: number | null, detalle: string | null = null): string {
-  if (diasRestantes == null) return detalle ?? SIN_FECHA
+/**
+ * Hay fecha, pero el backend no calculó los días: se muestra sin afirmar que sea el vencimiento.
+ * El backend también puede enviar «Por validar» en lugar de una fecha; eso no es una fecha.
+ */
+export function fechaSinCalcular(fecha: string | null, diasRestantes: number | null): string | null {
+  return diasRestantes == null && fecha != null && /^\d/.test(fecha) ? `Fecha indicada: ${fecha} · por validar` : null
+}
+
+/** «Vence en 2 días hábiles», «Vence hoy», «Venció hace 1 día hábil» o «Fecha indicada: 30 dic · por validar». */
+export function textoPlazo(diasRestantes: number | null, detalle: string | null = null, fecha: string | null = null): string {
+  if (diasRestantes == null) return fechaSinCalcular(fecha, diasRestantes) ?? detalle ?? SIN_FECHA
   if (diasRestantes > 0) return `Vence en ${dias(diasRestantes)}`
   if (diasRestantes === 0) return 'Vence hoy'
   return `Venció hace ${dias(-diasRestantes)}`
@@ -17,7 +25,7 @@ export function textoPlazo(diasRestantes: number | null, detalle: string | null 
 
 /** «Vence el 14 ago · 2 días hábiles», «Vence hoy, 14 ago» o «Venció el 14 ago». */
 export function textoFechaLimite(fecha: string | null, diasRestantes: number | null, detalle: string | null = null) {
-  if (fecha == null || diasRestantes == null) return detalle ?? SIN_FECHA
+  if (fecha == null || diasRestantes == null) return fechaSinCalcular(fecha, diasRestantes) ?? detalle ?? SIN_FECHA
   if (diasRestantes > 0) return `Vence el ${fecha} · ${dias(diasRestantes)}`
   if (diasRestantes === 0) return `Vence hoy, ${fecha}`
   return `Venció el ${fecha}`
