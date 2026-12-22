@@ -160,7 +160,10 @@ export function DetalleTramite() {
                     </p>
                     <h1>¿En qué va mi trámite?</h1>
                     <p className="subtitulo">{t.resumen}</p>
-                    <ChipEstadoEps estado={t.estado} texto={t.estado_texto} />
+                    <p>
+                      <ChipEstadoEps estado={t.estado} texto={t.estado_texto} />{' '}
+                      {t.simulado && <Chip tono="agente">Simulado</Chip>}
+                    </p>
                   </div>
                   {total > 0 && (
                     <Anillo

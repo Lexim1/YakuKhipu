@@ -199,7 +199,7 @@ function FormularioInformar({ tramite, accion, faltan, alInformar, alCancelar }:
           type="text"
           value={documento}
           onChange={(e) => setDocumento(e.target.value)}
-          placeholder="Ej. Oficio 1628"
+          placeholder="Ej. Oficio 123"
           required
           maxLength={120}
           autoComplete="off"
@@ -295,6 +295,7 @@ function PrepararRespuesta({ tramite, accion }: { tramite: TramiteEps; accion: S
           {tramite.id} · {NOMBRE_PROCEDIMIENTO[tramite.procedimiento]}
         </p>
         <h1>{accion.titulo}</h1>
+        {tramite.simulado && <Chip tono="agente">Simulado</Chip>}
       </div>
 
       <section className="saludo banner-respuesta" aria-label="Tu avance">
