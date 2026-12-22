@@ -3,6 +3,49 @@ import { Chip, Fuente } from '../../../components/Chip'
 import type { Expediente } from '../../../types/tramite'
 import { SiguienteAccion } from './SiguienteAccion'
 
+// Nombres internos de eventos que el backend puede enviar sin formato (por ejemplo «derivacion»).
+const EVENTOS: Record<string, string> = {
+  solicitud: 'Solicitud',
+  derivacion: 'Derivación',
+  asignacion: 'Asignación',
+  verificacion: 'Verificación',
+  evaluacion: 'Evaluación',
+  subsanacion: 'Subsanación',
+  requerimiento: 'Requerimiento',
+  respuesta: 'Respuesta',
+  informe: 'Informe',
+  difusion: 'Difusión',
+  audiencia: 'Audiencia',
+  comentarios: 'Comentarios',
+  aprobacion: 'Aprobación',
+  resolucion: 'Resolución',
+  notificacion: 'Notificación',
+  archivo: 'Archivo',
+}
+
+/** Título legible: traduce los nombres internos y quita guiones bajos; los títulos ya redactados se respetan. */
+function tituloHito(titulo: string) {
+  if (!/^[a-z0-9_]+$/.test(titulo)) return titulo
+  const conocido = EVENTOS[titulo]
+  if (conocido) return conocido
+  const texto = titulo.replace(/^\d+_/, '').replaceAll('_', ' ')
+  return texto.charAt(0).toUpperCase() + texto.slice(1)
+}
+
+/** Las referencias técnicas («hito:6a69…») no se muestran como fuente; se nombran como registro del portal. */
+function textoFuente(fuente: string) {
+  return /^hito:[0-9a-f]{8,}$/i.test(fuente) ? 'Registro del portal' : fuente
+}
+
+/** Una fecha ISO («2026-09-07») se muestra corta («7 sep 2026») para que no se parta en dos líneas. */
+function fechaHito(texto: string) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(texto)
+  if (!m) return texto
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+    .toLocaleDateString('es-PE', { day: 'numeric', month: 'short', year: 'numeric' })
+    .replaceAll('.', '')
+}
+
 /** Pestaña «Línea de tiempo»: hitos con su documento, siguiente acción y resumen. */
 export function LineaTiempo({ expediente, alValidar, alRegistrar }: { expediente: Expediente; alValidar: () => void; alRegistrar?: () => void }) {
   return (
@@ -11,16 +54,16 @@ export function LineaTiempo({ expediente, alValidar, alRegistrar }: { expediente
         <ol className="linea">
           {expediente.linea_tiempo?.map((h) => (
             <li key={h.id} className="hito">
-              <span className="hito__fecha">{h.fecha_texto}</span>
+              <span className="hito__fecha">{fechaHito(h.fecha_texto)}</span>
               <span className="hito__riel" aria-hidden="true">
                 <span className="hito__punto" />
               </span>
               <div className="hito__contenido">
-                <h3 className="hito__titulo">{h.titulo}</h3>
+                <h3 className="hito__titulo">{tituloHito(h.titulo)}</h3>
                 <p className="texto-suave">{h.detalle}</p>
                 <div className="fila-chips">
                   <Chip tono={h.chip.tono}>{h.chip.texto}</Chip>
-                  {h.fuente && <Fuente>{h.fuente}</Fuente>}
+                  {h.fuente && <Fuente>{textoFuente(h.fuente)}</Fuente>}
                   {h.validar && (
                     <button
                       type="button"

@@ -349,9 +349,11 @@ function Indicador({
 
 function DemoraPorEtapa({ etapas }: { etapas: ResumenFinanzas['demora_por_etapa'] }) {
   if (!etapas.length) return <p>No hay hitos con ambas fechas para calcular duración.</p>
-  const maximo = Math.max(1, ...etapas.map((e) => e.dias))
   const total = etapas.reduce((s, e) => s + e.dias, 0)
-  const mayor = etapas.find((e) => e.dias === maximo)!
+  // Con todas las etapas en 0 no hay una etapa que concentre la demora: se avisa en vez de buscarla.
+  if (total === 0) return <p>Las etapas registradas suman 0 días: todavía no hay demora que comparar.</p>
+  const maximo = Math.max(...etapas.map((e) => e.dias))
+  const mayor = etapas.find((e) => e.dias === maximo) ?? etapas[0]
   return (
     <>
       <ul className="demora">
@@ -377,7 +379,9 @@ function DemoraPorEtapa({ etapas }: { etapas: ResumenFinanzas['demora_por_etapa'
 
 function ResueltosPorMes({ meses }: { meses: ResumenFinanzas['resueltos_por_mes'] }) {
   if (!meses.length) return <p>No hay conclusiones registradas en este periodo.</p>
+  // Con todos los meses en 0 la altura sería 0/0; se muestra un aviso en lugar de barras inválidas.
   const maximo = Math.max(...meses.map((m) => m.total))
+  if (maximo === 0) return <p>Ningún trámite se concluyó en los meses mostrados.</p>
   return (
     <>
       <ul className="columnas-mes">
