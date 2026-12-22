@@ -63,3 +63,28 @@ test('recepción sugiere hoy en Perú, conserva fechas editadas y advierte EPS s
   await expect(dialogo).toHaveCount(0)
   expect(JSON.parse(envios.find(e => e.ruta.endsWith('/expedientes'))!.cuerpo)).toMatchObject({ fecha_ingreso: '2026-12-14', procedimiento: 'UFI', documento_id: 'doc-qa' })
 })
+
+test('YK-D03: con el formulario abierto pasada la medianoche, la fecha sugerida pasa al día nuevo', async ({ page }) => {
+  // 23:58 en Lima del 16 de diciembre.
+  await page.clock.install({ time: new Date('2026-12-17T04:58:00Z') })
+  await page.route('**/*', async (route) => {
+    const url = new URL(route.request().url())
+    if (!url.pathname.startsWith('/api/') && url.pathname !== '/health') return route.continue()
+    let body: unknown = { items: [], total: 0 }
+    if (url.pathname === '/api/sesion') body = { usuario_id: 'qa', nombre: 'Coordinación DRE', perfil: 'sunass', rol_id: 'coordinacion_dre', eps_id: null, eps: null, simulado: true, permisos: ['expediente.consultar', 'recepcion.gestionar'] }
+    else if (url.pathname === '/health') body = { carga_pdf: 'habilitada', asistente: 'deshabilitado' }
+    else if (url.pathname === '/api/recepcion/catalogos') body = { empresas: [{ id: 'eps-qa', nombre: 'EPS QA', usuarios_activos: 1 }], analistas: [] }
+    return route.fulfill({ json: body })
+  })
+  await page.goto('/sunass/recepcion')
+  await page.getByRole('button', { name: /Cargar PDF recibido/ }).click()
+  const fecha = page.locator('input[name="fecha_documento"]')
+  await expect(fecha).toHaveValue('2026-12-16')
+  // Pasan 3 minutos: ya es 17 de diciembre en Lima.
+  await page.clock.runFor(3 * 60_000)
+  await expect(fecha).toHaveValue('2026-12-17')
+  // Si la persona eligió otra fecha, se respeta aunque cambie el día.
+  await fecha.fill('2026-12-10')
+  await page.clock.runFor(24 * 60 * 60_000)
+  await expect(fecha).toHaveValue('2026-12-10')
+})
