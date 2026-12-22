@@ -9,6 +9,15 @@ export function ChipEstadoEps({ estado, texto }: { estado: EstadoEps; texto: str
   return <Chip tono={TONO_ESTADO_EPS[estado]}>{texto}</Chip>
 }
 
+/** Situación de la respuesta informada: avisar no equivale a que Sunass la haya aceptado. */
+export function ChipRespuesta({ verificada }: { verificada: boolean }) {
+  return verificada ? (
+    <Chip tono="ok">Sunass la incorporó al expediente</Chip>
+  ) : (
+    <Chip tono="info">Pendiente de verificación por Sunass</Chip>
+  )
+}
+
 const TEXTO_PASO: Record<PasoSeguimiento['estado'], string> = {
   hecho: 'Hecho',
   actual: 'En curso',

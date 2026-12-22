@@ -14,7 +14,7 @@ import type { RespuestaInformada, SiguienteAccionEps, TramiteEps } from '../../t
 import { NOMBRE_PROCEDIMIENTO } from '../../types/tramite'
 import { textoFechaLimite, tonoPlazo, valorPlazo } from './plazos'
 import { hoyIso } from '../../services/fechas'
-import { NavegacionEps } from './comun'
+import { ChipRespuesta, NavegacionEps } from './comun'
 
 function nuevaClave() {
   return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`
@@ -24,7 +24,7 @@ function nuevaClave() {
 /** Camino de la respuesta: dónde está la EPS y cuánto le falta. */
 function CaminoRespuesta({ avance }: { avance: number }) {
   const pasos = [
-    { emoji: '📨', titulo: 'Recibiste el oficio', estado: 'hecho' },
+    { emoji: '📨', titulo: 'Sunass emitió el oficio', estado: 'hecho' },
     { emoji: '✍️', titulo: 'Preparas tu respuesta', estado: avance >= 1 ? 'hecho' : 'actual' },
     { emoji: '📮', titulo: 'Presentas por Mesa de Partes', estado: avance >= 1 ? 'actual' : 'pendiente' },
     { emoji: '🔍', titulo: 'Sunass evalúa', estado: 'pendiente' },
@@ -515,7 +515,7 @@ export function Respuesta() {
               {t.respuesta_informada ? (
                 <p className="texto-suave">
                   Informaste el {t.respuesta_informada.documento} el {t.respuesta_informada.fecha_texto}.{' '}
-                  <Chip tono="info">Pendiente de verificación por Sunass</Chip>
+                  <ChipRespuesta verificada={t.respuesta_informada.verificada} />
                 </p>
               ) : (
                 <p className="texto-suave">{t.resumen}</p>

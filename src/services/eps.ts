@@ -3,6 +3,7 @@
 
 import { ErrorApi, ejemplo, noEncontrado, pedirJson, usarEjemplos } from './api'
 import { FICHAS_EPS, FICHAS_EPS_OTROS_ESTADOS, resumirFicha } from '../mocks/eps'
+import { avisarCambio } from './tramites'
 import type { ListaPaginada } from '../types/tramite'
 import type { NuevaRespuesta, TramiteEps, TramiteEpsResumen } from '../types/eps'
 
@@ -42,13 +43,17 @@ export async function informarRespuesta(id: string, datos: NuevaRespuesta, clave
     const actualizada = aplicarRespuesta(actual, datos)
     fichas.set(id, actualizada)
     enviosRegistrados.set(clave, actualizada)
+    avisarCambio()
     return ejemplo(actualizada)
   }
-  return pedirJson(`/api/eps/tramites/${encodeURIComponent(id)}/respuestas`, {
+  const actualizada = await pedirJson<TramiteEps>(`/api/eps/tramites/${encodeURIComponent(id)}/respuestas`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': clave },
     body: JSON.stringify(datos),
   })
+  // El menú EPS vuelve a consultar y deja de mostrar la tarea ya informada.
+  avisarCambio()
+  return actualizada
 }
 
 /** Fecha corta en español: «14 ago». */
