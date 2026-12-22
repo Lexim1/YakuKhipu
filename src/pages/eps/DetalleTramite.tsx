@@ -12,7 +12,7 @@ import { obtenerTramiteEps } from '../../services/eps'
 import { useConsulta } from '../../services/useConsulta'
 import type { TramiteEps } from '../../types/eps'
 import { NOMBRE_PROCEDIMIENTO } from '../../types/tramite'
-import { AvisoEstado, ChipEstadoEps, NavegacionEps, Seguimiento } from './comun'
+import { AvisoEstado, ChipEstadoEps, ChipRespuesta, NavegacionEps, Seguimiento } from './comun'
 import { textoFechaLimite, tonoPlazo } from './plazos'
 
 const GOTA_PLAZO = { peligro: 'plazo-rojo', aviso: 'plazo-naranja', ok: 'plazo-azul' } as const
@@ -76,11 +76,7 @@ function QueTeToca({ tramite }: { tramite: TramiteEps }) {
           Informaste que la presentaste por {respuesta.canal}.
           {respuesta.cargo && ` Cargo: ${respuesta.cargo}.`}
         </p>
-        {respuesta.verificada ? (
-          <Chip tono="ok">Sunass la incorporó al expediente</Chip>
-        ) : (
-          <Chip tono="info">Pendiente de verificación por Sunass</Chip>
-        )}
+        <ChipRespuesta verificada={respuesta.verificada} />
       </section>
     )
   }
@@ -90,7 +86,7 @@ function QueTeToca({ tramite }: { tramite: TramiteEps }) {
       <Gotita pose="al-dia" alto={76} className="eps-tarea__gotita" />
       <p className="antetitulo">☀️ Te toca</p>
       <h2 id="titulo-sin-tareas">No tienes tareas pendientes</h2>
-      <p className="texto-pequeno texto-suave">Te avisaremos cuando Sunass necesite algo de tu EPS.</p>
+      <p className="texto-pequeno texto-suave">Lo que Sunass necesite de tu EPS aparecerá aquí.</p>
     </section>
   )
 }
@@ -160,7 +156,10 @@ export function DetalleTramite() {
                     </p>
                     <h1>¿En qué va mi trámite?</h1>
                     <p className="subtitulo">{t.resumen}</p>
-                    <ChipEstadoEps estado={t.estado} texto={t.estado_texto} />
+                    <p>
+                      <ChipEstadoEps estado={t.estado} texto={t.estado_texto} />{' '}
+                      {t.simulado && <Chip tono="agente">Simulado</Chip>}
+                    </p>
                   </div>
                   {total > 0 && (
                     <Anillo

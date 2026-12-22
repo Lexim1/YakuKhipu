@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { useContextoAgente } from '../../agente/useAgente'
 import { AvisoSimulado } from '../../components/AvisoSimulado'
+import { Chip } from '../../components/Chip'
 import { Anillo, Burbuja, ContadorAnimado, Saludo, TituloIcono } from '../../components/Graficos'
 import { Gotita } from '../../components/Gotita'
 import { IconoCheck, IconoFlecha } from '../../components/Iconos'
@@ -8,7 +9,7 @@ import { Contenido, SinResultados } from '../../components/Mensajes'
 import { listarMisTramites } from '../../services/eps'
 import { useConsulta } from '../../services/useConsulta'
 import type { EstadoEps, TramiteEpsResumen } from '../../types/eps'
-import { ChipEstadoEps, NavegacionEps } from './comun'
+import { ChipEstadoEps, ChipRespuesta, NavegacionEps } from './comun'
 import { textoPlazo, tonoPlazo } from './plazos'
 
 /** En qué paso está cada trámite: presentado → evaluación → respuesta → decisión. */
@@ -88,16 +89,17 @@ function AvisoPresentada({ tramite }: { tramite: TramiteEpsResumen }) {
   const r = tramite.respuesta
   if (!r) return null
   return (
-    <section className="eps-franja eps-franja--presentada" aria-label="Respuesta presentada">
+    <section className="eps-franja eps-franja--presentada" aria-label="Respuesta informada">
       <span className="eps-franja__icono">
         <IconoCheck tamano={22} />
       </span>
       <div className="eps-franja__texto">
-        <h2>Respuesta presentada</h2>
+        <h2>Respuesta informada</h2>
         <p>
-          {r.documento} · informado el {r.fecha_texto}
-          <span className="solo-lectores"> · trámite {tramite.id}, pendiente de verificación por Sunass</span>
+          {r.documento} · presentado el {r.fecha_texto}
+          <span className="solo-lectores"> · trámite {tramite.id}</span>
         </p>
+        <ChipRespuesta verificada={false} />
       </div>
       <Link className="boton boton--primario" to={rutaTramite(tramite.id)}>
         Ver seguimiento
@@ -216,7 +218,9 @@ export function MisTramites() {
                           color={t.id.startsWith('UFI') ? 'rosa' : t.id.startsWith('RP') ? 'limon' : 'cielo'}
                         />
                         <span className="eps-fila__texto">
-                          <span className="eps-fila__titulo">{t.titulo}</span>
+                          <span className="eps-fila__titulo">
+                            {t.titulo} {t.simulado && <Chip tono="agente">Simulado</Chip>}
+                          </span>
                           <span className="eps-fila__detalle">
                             {t.id} · {t.detalle}
                           </span>
@@ -231,7 +235,7 @@ export function MisTramites() {
               </section>
 
               {items.some((t) => t.simulado) && (
-                <AvisoSimulado texto="Los trámites son ejemplos de demostración; el de medidores se basa en el expediente de EPS Tacna." />
+                <AvisoSimulado texto="Los trámites marcados como «Simulado» son ejemplos de práctica." />
               )}
             </>
           )
