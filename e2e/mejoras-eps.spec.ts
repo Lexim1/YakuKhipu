@@ -33,22 +33,26 @@ async function preparar(page: Page, fichas: ReturnType<typeof crear>[]) {
   })
 }
 
-test('lista vacía: no afirma que la EPS esté al día', async ({ page }) => {
+test('lista vacía: saluda con la gotita, sin afirmar que la EPS esté al día', async ({ page }) => {
   await preparar(page, [])
   await page.goto('/eps/tramites')
   await expect(page.getByRole('heading', { name: 'Todavía no tienes trámites ante Sunass' })).toBeVisible()
+  await expect(page.getByText('¡Hola! 👋')).toBeVisible()
+  // En pantallas angostas el saludo ya se mostraba sin la gotita.
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(page.locator('.saludo .gotita')).toBeVisible()
   await expect(page.getByText(/al día/i)).toHaveCount(0)
 })
 
-test('plazo vencido: informa sin felicitar', async ({ page }) => {
+test('plazo vencido: anima sin decir que va bien', async ({ page }) => {
   await preparar(page, [crear(-2, 1)])
   await page.goto('/eps/tramites')
   await expect(page.getByText('Venció hace 2 días hábiles · 1 punto · llevas 0')).toBeVisible()
-  await expect(page.getByText('Te falta 1 punto.', { exact: true })).toBeVisible()
+  await expect(page.getByText('💪 Te falta 1 punto.', { exact: true })).toBeVisible()
   await expect(page.getByText('¡Vas bien!')).toHaveCount(0)
   await page.goto(`/eps/tramites/${ID}/respuesta`)
   await expect(page.locator('.eps-plazo')).toContainText('Plazo vencido')
-  await expect(page.getByText('¡Tú puedes!')).toHaveCount(0)
+  await expect(page.getByText('Vamos paso a paso, tú puedes 💪')).toBeVisible()
 })
 
 for (const [dias, valor, resumen, casillas] of [

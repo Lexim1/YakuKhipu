@@ -67,7 +67,7 @@ function AvisoPendiente({ tramite }: { tramite: TramiteEpsResumen }) {
         <p>{partes.join(' · ')}</p>
         {p.total > 0 && p.listos < p.total && (
           <p className="texto-pequeno">
-            {tonoPlazo(p.dias_restantes) !== 'peligro' && '💪 ¡Vas bien! '}
+            💪 {tonoPlazo(p.dias_restantes) !== 'peligro' && '¡Vas bien! '}
             {textoFaltan(p.total - p.listos)}.
           </p>
         )}
@@ -152,15 +152,17 @@ export function MisTramites() {
         {datos?.items[0] && <p className="antetitulo">{datos.items[0].eps}</p>}
         <h1>Mis trámites</h1>
       </div>
-      {/* Sin trámites a la vista no se puede afirmar que la EPS esté al día. */}
-      {datos && datos.items.length > 0 && (
+      {datos && (
         <Saludo
-          pose={pendientes.length === 0 ? 'al-dia' : 'hola'}
-          titulo={`¡Hola, ${datos.items[0].eps}! 👋`}
+          pose={datos.items.length > 0 && pendientes.length === 0 ? 'al-dia' : 'hola'}
+          titulo={`¡Hola${datos.items[0] ? `, ${datos.items[0].eps}` : ''}! 👋`}
           texto={
-            pendientes.length === 0
-              ? '🌤️ ¡Estás al día! No tienes respuestas pendientes con Sunass.'
-              : `Tienes ${pendientes.length} ${pendientes.length === 1 ? 'respuesta pendiente' : 'respuestas pendientes'} con Sunass. ¡Tú puedes!`
+            // Sin trámites a la vista se saluda igual, pero no se afirma que la EPS esté al día.
+            datos.items.length === 0
+              ? '🌤️ Aquí te acompañaremos en tus trámites ante Sunass.'
+              : pendientes.length === 0
+                ? '🌤️ ¡Estás al día! No tienes respuestas pendientes con Sunass.'
+                : `Tienes ${pendientes.length} ${pendientes.length === 1 ? 'respuesta pendiente' : 'respuestas pendientes'} con Sunass. ¡Tú puedes!`
           }
         />
       )}

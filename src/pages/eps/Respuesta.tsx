@@ -305,7 +305,7 @@ function PrepararRespuesta({ tramite, accion }: { tramite: TramiteEps; accion: S
             {accion.requisitos.length > 0 && listos.size === accion.requisitos.length
               ? '¡Lo lograste! Ya puedes presentar 🎉'
               : tonoPlazo(accion.dias_restantes) === 'peligro'
-                ? 'Prepara tu respuesta paso a paso'
+                ? 'Vamos paso a paso, tú puedes 💪'
                 : '¡Tú puedes! Vamos paso a paso 💪'}
           </p>
           <p>{tramite.resumen}</p>
