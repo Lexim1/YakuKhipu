@@ -1,8 +1,12 @@
 // Servicios de la consulta ciudadana. No usan sesión: llaman solo a /api/publico.
 
 import { ejemplo, noEncontrado, pedirJson, usarEjemplos } from './api'
-import { CIFRAS_SECTOR, DECISIONES, FICHAS_PUBLICAS } from '../mocks/publico'
 import type { CifraSector, DecisionPublica, DecisionResumen, ListaPublica } from '../types/publico'
+
+// Ejemplos solo en desarrollo (VITE_USAR_EJEMPLOS=true); la compilación publicada no los incluye.
+const { CIFRAS_SECTOR, DECISIONES, FICHAS_PUBLICAS } = (
+  import.meta.env.DEV && import.meta.env.VITE_USAR_EJEMPLOS === 'true' ? await import('../mocks/publico') : {}
+) as typeof import('../mocks/publico')
 
 export interface FiltrosPublicos {
   q: string

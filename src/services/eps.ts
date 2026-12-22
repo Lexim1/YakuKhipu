@@ -2,10 +2,14 @@
 // La sesión de la EPS la valida el backend: el frontend no envía qué EPS es.
 
 import { ErrorApi, ejemplo, noEncontrado, pedirJson, usarEjemplos } from './api'
-import { FICHAS_EPS, FICHAS_EPS_OTROS_ESTADOS, resumirFicha } from '../mocks/eps'
 import { avisarCambio } from './tramites'
 import type { ListaPaginada } from '../types/tramite'
 import type { NuevaRespuesta, TramiteEps, TramiteEpsResumen } from '../types/eps'
+
+// Ejemplos solo en desarrollo (VITE_USAR_EJEMPLOS=true); la compilación publicada no los incluye.
+const { FICHAS_EPS, FICHAS_EPS_OTROS_ESTADOS, resumirFicha } = (
+  import.meta.env.DEV && import.meta.env.VITE_USAR_EJEMPLOS === 'true' ? await import('../mocks/eps') : {}
+) as typeof import('../mocks/eps')
 
 // En modo de ejemplos, las respuestas informadas viven en memoria mientras la pestaña esté abierta.
 // Fuera de ese modo quedan vacíos, y la compilación publicada no incluye los ejemplos.

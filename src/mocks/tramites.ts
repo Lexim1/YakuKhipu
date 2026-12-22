@@ -633,12 +633,6 @@ export const ASIGNABLES: Asignable[] = [
   { id: 'subdireccion', texto: 'Subdirección SRT', menor_carga: false },
 ]
 
-export const TIPOS_ACTUACION = [
-  'Respuesta a requerimiento',
-  'Subsanación de requisitos',
-  'Solicitud nueva',
-  'Otro documento',
-]
 
 export const ALERTAS: Alerta[] = [
   {

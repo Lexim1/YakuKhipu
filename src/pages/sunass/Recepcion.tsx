@@ -13,6 +13,7 @@ import {
   useVersionTramites,
   type Incorporacion,
 } from '../../services/tramites'
+import { usarEjemplos } from '../../services/api'
 import { useConsulta } from '../../services/useConsulta'
 import type { DocumentoRecibido } from '../../types/tramite'
 import { CargarPdf } from './recepcion/CargarPdf'
@@ -51,22 +52,33 @@ export function Recepcion() {
 
   useContextoAgente({
     espacio: 'Espacio SUNASS · Recepción',
-    preguntas: [
-      {
-        pregunta: '¿Por qué propones CPI-2026-0007 para el Oficio 1628?',
-        respuesta:
-          'En la referencia, el Oficio 1628 cita «Oficio N.° 00156-2026-SUNASS-DRE-SRT», que es el requerimiento del expediente CPI-2026-0007.',
-        fuentes: ['Oficio 1628 · pág. 1'],
-        palabras: ['por que', '1628', 'propones'],
-      },
-      {
-        pregunta: 'Redacta el pedido a EPS Tacna por Mesa de Partes',
-        respuesta:
-          'Borrador: «Se solicita a EPS Tacna presentar por Mesa de Partes Virtual el documento que sustenta los 19 935 medidores informados por correo el 20 de agosto, con el número del expediente CPI-2026-0007.» Revísalo antes de enviarlo.',
-        fuentes: ['Correo del 20 ago'],
-        palabras: ['pedido', 'mesa de partes', 'redacta'],
-      },
-    ],
+    // Las preguntas con casos concretos son del modo de ejemplos; con datos reales no se afirman cifras ni EPS fijas.
+    preguntas: usarEjemplos
+      ? [
+        {
+          pregunta: '¿Por qué propones CPI-2026-0007 para el Oficio 1628?',
+          respuesta:
+            'En la referencia, el Oficio 1628 cita «Oficio N.° 00156-2026-SUNASS-DRE-SRT», que es el requerimiento del expediente CPI-2026-0007.',
+          fuentes: ['Oficio 1628 · pág. 1'],
+          palabras: ['por que', '1628', 'propones'],
+        },
+        {
+          pregunta: 'Redacta el pedido a EPS Tacna por Mesa de Partes',
+          respuesta:
+            'Borrador: «Se solicita a EPS Tacna presentar por Mesa de Partes Virtual el documento que sustenta los 19 935 medidores informados por correo el 20 de agosto, con el número del expediente CPI-2026-0007.» Revísalo antes de enviarlo.',
+          fuentes: ['Correo del 20 ago'],
+          palabras: ['pedido', 'mesa de partes', 'redacta'],
+        },
+        ]
+      : [
+        {
+          pregunta: '¿Cómo decido a qué expediente va un documento?',
+          respuesta:
+            'Revisa la referencia del documento: si cita un oficio o requerimiento, el expediente es el que lo emitió. Si no estás segura, ábrelo y compáralo antes de incorporarlo.',
+          fuentes: ['Referencia del documento'],
+          palabras: ['expediente', 'incorporo', 'decido'],
+        },
+        ],
   })
 
   async function incorporar(datos: Incorporacion, persona: string) {
@@ -216,7 +228,7 @@ export function Recepcion() {
                       </div>
                       <Chip tono="aviso">No es canal oficial</Chip>
                     </div>
-                    {chatHabilitado && <div className="acciones-derecha">
+                    {chatHabilitado && usarEjemplos && <div className="acciones-derecha">
                       <button
                         type="button"
                         className="boton boton--secundario"

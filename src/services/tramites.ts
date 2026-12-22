@@ -4,17 +4,7 @@
 
 import { useSyncExternalStore } from 'react'
 import { ErrorApi, ejemplo, noEncontrado, pedir, pedirJson, usarEjemplos } from './api'
-import {
-  ALERTAS,
-  ASIGNABLES,
-  AVISOS_AGENTE,
-  DOCUMENTOS_RECIBIDOS,
-  PERFIL_BANDEJA,
-  TAREAS_BASE,
-  TIPOS_ACTUACION,
-  TRAMITES,
-  expedienteDeEjemplo,
-} from '../mocks/tramites'
+import { TIPOS_ACTUACION } from '../data/catalogos'
 import type {
   Alerta,
   BandejaTareas,
@@ -27,6 +17,21 @@ import type {
   Tarea,
   TramiteResumen,
 } from '../types/tramite'
+
+// Los datos de ejemplo se cargan solo en desarrollo con VITE_USAR_EJEMPLOS=true.
+// En la compilación publicada usarEjemplos es false: el import desaparece y los ejemplos no viajan al navegador.
+// La condición se escribe completa (no con usarEjemplos) para que el compilador la resuelva aquí mismo.
+// Fuera de ese modo estas constantes quedan sin valor y solo se leen dentro de `if (usarEjemplos)`.
+const {
+  ALERTAS,
+  ASIGNABLES,
+  AVISOS_AGENTE,
+  DOCUMENTOS_RECIBIDOS,
+  PERFIL_BANDEJA,
+  TAREAS_BASE,
+  TRAMITES,
+  expedienteDeEjemplo,
+} = (import.meta.env.DEV && import.meta.env.VITE_USAR_EJEMPLOS === 'true' ? await import('../mocks/tramites') : {}) as typeof import('../mocks/tramites')
 
 // ─── Avisos de cambio ────────────────────────────────────────────────────────────
 // Después de una escritura confirmada, las pantallas y los contadores del menú vuelven a consultar.
@@ -53,7 +58,7 @@ export function useVersionTramites(): number {
 // ─── Estado del modo de ejemplos ─────────────────────────────────────────────────
 // Los cambios viven en memoria mientras la pestaña esté abierta.
 
-let documentosPendientes = [...DOCUMENTOS_RECIBIDOS]
+let documentosPendientes = usarEjemplos ? [...DOCUMENTOS_RECIBIDOS] : []
 const vinculos = new Map<string, 'confirmado' | 'rechazado'>()
 
 interface IncorporacionRegistrada {
