@@ -9,7 +9,7 @@ import { Contenido, SinResultados } from '../../components/Mensajes'
 import { listarMisTramites } from '../../services/eps'
 import { useConsulta } from '../../services/useConsulta'
 import type { EstadoEps, TramiteEpsResumen } from '../../types/eps'
-import { ChipEstadoEps, NavegacionEps } from './comun'
+import { ChipEstadoEps, ChipRespuesta, NavegacionEps } from './comun'
 import { textoPlazo, tonoPlazo } from './plazos'
 
 /** En qué paso está cada trámite: presentado → evaluación → respuesta → decisión. */
@@ -89,16 +89,17 @@ function AvisoPresentada({ tramite }: { tramite: TramiteEpsResumen }) {
   const r = tramite.respuesta
   if (!r) return null
   return (
-    <section className="eps-franja eps-franja--presentada" aria-label="Respuesta presentada">
+    <section className="eps-franja eps-franja--presentada" aria-label="Respuesta informada">
       <span className="eps-franja__icono">
         <IconoCheck tamano={22} />
       </span>
       <div className="eps-franja__texto">
-        <h2>Respuesta presentada</h2>
+        <h2>Respuesta informada</h2>
         <p>
-          {r.documento} · informado el {r.fecha_texto}
-          <span className="solo-lectores"> · trámite {tramite.id}, pendiente de verificación por Sunass</span>
+          {r.documento} · presentado el {r.fecha_texto}
+          <span className="solo-lectores"> · trámite {tramite.id}</span>
         </p>
+        <ChipRespuesta verificada={false} />
       </div>
       <Link className="boton boton--primario" to={rutaTramite(tramite.id)}>
         Ver seguimiento

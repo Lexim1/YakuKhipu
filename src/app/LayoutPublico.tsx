@@ -1,5 +1,4 @@
 import { Link, NavLink, Outlet, useMatch } from 'react-router'
-import { PanelAgente } from '../agente/PanelAgente'
 import { IconoBuscar, IconoDocumento, IconoPersonas } from '../components/Iconos'
 import { Accesibilidad } from '../components/PanelAccesibilidad'
 import { useSesion } from '../sesion/useSesion'
@@ -7,7 +6,7 @@ import { INICIO_PERFIL } from '../types/sesion'
 import { Marca } from './Marca'
 import { URL_INGRESO_INSTITUCIONAL } from '../services/sesion'
 
-/** Estructura de la consulta ciudadana: acceso público, sin sesión ni menú lateral. */
+/** Estructura de la consulta ciudadana: acceso público, sin sesión, menú lateral ni chat. */
 export function LayoutPublico() {
   // «Ficha de la decisión» se marca activa cuando hay una ficha abierta.
   const enFicha = useMatch('/ciudadania/decisiones/:id')
@@ -48,7 +47,6 @@ export function LayoutPublico() {
           Ficha
         </span>
       </nav>
-      <PanelAgente />
     </>
   )
 }
