@@ -102,6 +102,20 @@ export function menuSunass(sesion: Sesion | null): GrupoMenu[] {
   })).filter((g) => g.enlaces.length > 0)
 }
 
+/** Nombre de la vista SUNASS de una ruta (por ejemplo «Dashboard»), para mostrarlo en lugar de la ruta técnica. */
+export function nombreVista(ruta: string): string | undefined {
+  for (const g of GRUPOS_SUNASS) {
+    const enlace = g.enlaces.find((e) => e.ruta === `/sunass/${ruta}`)
+    if (enlace) return enlace.texto
+  }
+  return undefined
+}
+
+/** Primera vista SUNASS permitida para la sesión, para ofrecer una salida desde una pantalla bloqueada. */
+export function primeraVistaPermitida(sesion: Sesion | null): EnlaceMenu | undefined {
+  return menuSunass(sesion)[0]?.enlaces[0]
+}
+
 /** true si la ruta SUNASS (por ejemplo «dashboard») está permitida para la sesión. */
 export function rutaPermitida(sesion: Sesion | null, ruta: string): boolean {
   return GRUPOS_SUNASS.some((g) => g.enlaces.some((e) => e.ruta === `/sunass/${ruta}` && puedeVer(e, sesion)))
