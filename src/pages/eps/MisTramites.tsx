@@ -44,7 +44,7 @@ function AvisoPendiente({ tramite }: { tramite: TramiteEpsResumen }) {
   const p = tramite.pendiente
   if (!p) return null
   const partes = [
-    textoPlazo(p.dias_restantes, p.fecha_detalle),
+    textoPlazo(p.dias_restantes, p.fecha_detalle, p.fecha_texto),
     p.total > 0 ? `${textoPuntos(p.total)} · llevas ${p.listos}` : null,
   ].filter(Boolean)
   return (
@@ -133,7 +133,7 @@ export function MisTramites() {
               ? pendientes
                   .map(
                     (t) =>
-                      `${t.pendiente?.titulo} (${t.id}): ${textoPlazo(t.pendiente?.dias_restantes ?? null, t.pendiente?.fecha_detalle ?? null).toLowerCase()}.`,
+                      `${t.pendiente?.titulo} (${t.id}): ${textoPlazo(t.pendiente?.dias_restantes ?? null, t.pendiente?.fecha_detalle ?? null, t.pendiente?.fecha_texto ?? null).toLowerCase()}.`,
                   )
                   .join(' ')
               : datos.items.length > 0
