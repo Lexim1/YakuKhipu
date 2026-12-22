@@ -10,6 +10,11 @@
   text-decoration: none;
 }
 
+/* Alto mínimo para tocar el enlace con el dedo. */
+.eps .volver {
+  min-height: 24px;
+}
+
 .volver:hover {
   text-decoration: underline;
 }
@@ -486,5 +491,12 @@
   .tarjeta.eps-requisitos,
   .tarjeta.eps-tarea {
     padding: 16px;
+  }
+
+  /* La gotita ocupa la esquina: el texto que tiene al lado le deja espacio. */
+  .eps-tarea--viva > .antetitulo,
+  .eps-tarea--viva > h2,
+  .eps-tarea--viva > .antetitulo ~ .texto-suave {
+    padding-right: 82px;
   }
 }

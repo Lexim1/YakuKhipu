@@ -10,7 +10,7 @@ import { listarMisTramites } from '../../services/eps'
 import { useConsulta } from '../../services/useConsulta'
 import type { EstadoEps, TramiteEpsResumen } from '../../types/eps'
 import { ChipEstadoEps, ChipRespuesta, NavegacionEps } from './comun'
-import { textoPlazo, tonoPlazo } from './plazos'
+import { textoFaltan, textoPlazo, textoPuntos, tonoPlazo } from './plazos'
 
 /** En qué paso está cada trámite: presentado → evaluación → respuesta → decisión. */
 const PASO: Record<EstadoEps, number> = {
@@ -45,7 +45,7 @@ function AvisoPendiente({ tramite }: { tramite: TramiteEpsResumen }) {
   if (!p) return null
   const partes = [
     textoPlazo(p.dias_restantes, p.fecha_detalle),
-    p.total > 0 ? `${p.total} puntos · llevas ${p.listos}` : null,
+    p.total > 0 ? `${textoPuntos(p.total)} · llevas ${p.listos}` : null,
   ].filter(Boolean)
   return (
     <section className={`eps-franja eps-franja--${tonoPlazo(p.dias_restantes)}`} aria-label="Tarea pendiente">
@@ -55,7 +55,7 @@ function AvisoPendiente({ tramite }: { tramite: TramiteEpsResumen }) {
           tono="aviso"
           tamano={68}
           grosor={8}
-          etiqueta={`Llevas ${p.listos} de ${p.total} puntos`}
+          etiqueta={`Llevas ${p.listos} de ${textoPuntos(p.total)}`}
         >
           <strong>
             {p.listos}/{p.total}
@@ -66,7 +66,10 @@ function AvisoPendiente({ tramite }: { tramite: TramiteEpsResumen }) {
         <h2>{p.titulo} ✍️</h2>
         <p>{partes.join(' · ')}</p>
         {p.total > 0 && p.listos < p.total && (
-          <p className="texto-pequeno">💪 ¡Vas bien! Te faltan {p.total - p.listos} puntos.</p>
+          <p className="texto-pequeno">
+            {tonoPlazo(p.dias_restantes) !== 'peligro' && '💪 ¡Vas bien! '}
+            {textoFaltan(p.total - p.listos)}.
+          </p>
         )}
         <p className="solo-lectores">Trámite {tramite.id}</p>
       </div>
@@ -133,7 +136,9 @@ export function MisTramites() {
                       `${t.pendiente?.titulo} (${t.id}): ${textoPlazo(t.pendiente?.dias_restantes ?? null, t.pendiente?.fecha_detalle ?? null).toLowerCase()}.`,
                   )
                   .join(' ')
-              : 'Estás al día: no tienes respuestas pendientes con Sunass.',
+              : datos.items.length > 0
+                ? 'Estás al día: no tienes respuestas pendientes con Sunass.'
+                : 'Todavía no tienes trámites ante Sunass.',
           fuentes: [],
           palabras: ['pendiente', 'falta', 'tengo', 'debo'],
         },
@@ -147,10 +152,11 @@ export function MisTramites() {
         {datos?.items[0] && <p className="antetitulo">{datos.items[0].eps}</p>}
         <h1>Mis trámites</h1>
       </div>
-      {datos && (
+      {/* Sin trámites a la vista no se puede afirmar que la EPS esté al día. */}
+      {datos && datos.items.length > 0 && (
         <Saludo
           pose={pendientes.length === 0 ? 'al-dia' : 'hola'}
-          titulo={`¡Hola${datos.items[0] ? `, ${datos.items[0].eps}` : ''}! 👋`}
+          titulo={`¡Hola, ${datos.items[0].eps}! 👋`}
           texto={
             pendientes.length === 0
               ? '🌤️ ¡Estás al día! No tienes respuestas pendientes con Sunass.'

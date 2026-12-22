@@ -1,0 +1,100 @@
+import { test, expect, type Page } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
+
+// Material ficticio de práctica. Se sirve dist con respuestas controladas; ninguna petición sale a un servidor.
+const ID = 'PRUEBA-TEXTOS'
+const sesion = { usuario_id: 'qa', nombre: 'Cuenta QA', perfil: 'eps', rol_id: 'eps', eps_id: 'eps-ficticia',
+  eps: 'EPS Ficticia S.A.', simulado: true, permisos: ['expediente.consultar'] }
+
+function crear(dias: number | null, puntos = 3) {
+  const requisitos = Array.from({ length: puntos }, (_, i) => ({ id: `r${i + 1}`, texto: `Sustento ${i + 1}`, preparado: false }))
+  return { id: ID, eps: sesion.eps, procedimiento: 'CPI', titulo: 'Trámite de práctica', simulado: true, version: 1,
+    estado: 'requiere_respuesta', estado_texto: 'Necesitamos tu respuesta', resumen: 'Sunass necesita información.',
+    aviso: null, documentos: [], seguimiento: [], respuesta_informada: null as object | null,
+    siguiente_accion: { tipo: 'informar_presentacion', etiqueta: 'Respuesta', titulo: 'Responde el Oficio Z', texto: 'Preparar respuesta',
+      instrucciones: 'Presenta el sustento.', canal: 'Mesa de Partes', fecha_limite: null, fecha_texto: dias == null ? null : '30 dic',
+      fecha_detalle: null, dias_restantes: dias, fuente_documento_id: null, requisitos } as any }
+}
+
+async function preparar(page: Page, fichas: ReturnType<typeof crear>[]) {
+  await page.route('**/*', async (route) => {
+    const url = new URL(route.request().url())
+    const json = (body: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
+    if (url.pathname === '/api/sesion') return json(sesion)
+    if (url.pathname === '/api/eps/tramites') {
+      return json({ total: fichas.length, items: fichas.map(({ siguiente_accion: a, ...f }) => ({ ...f, detalle: 'prueba', respuesta: f.respuesta_informada,
+        pendiente: a && { titulo: a.titulo, fecha_texto: a.fecha_texto, fecha_detalle: null, dias_restantes: a.dias_restantes, listos: 0, total: a.requisitos.length } })) })
+    }
+    if (url.pathname.startsWith('/api/')) return fichas[0] ? json(fichas[0]) : json({}, 404)
+    const archivo = url.pathname.startsWith('/assets/') || url.pathname === '/logo.png' ? url.pathname.slice(1) : 'index.html'
+    const tipos: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2' }
+    return route.fulfill({ contentType: tipos[path.extname(archivo)] ?? 'application/octet-stream', body: await readFile(path.join(process.cwd(), 'dist', archivo)) })
+  })
+}
+
+test('lista vacía: no afirma que la EPS esté al día', async ({ page }) => {
+  await preparar(page, [])
+  await page.goto('/eps/tramites')
+  await expect(page.getByRole('heading', { name: 'Todavía no tienes trámites ante Sunass' })).toBeVisible()
+  await expect(page.getByText(/al día/i)).toHaveCount(0)
+})
+
+test('plazo vencido: informa sin felicitar', async ({ page }) => {
+  await preparar(page, [crear(-2, 1)])
+  await page.goto('/eps/tramites')
+  await expect(page.getByText('Venció hace 2 días hábiles · 1 punto · llevas 0')).toBeVisible()
+  await expect(page.getByText('Te falta 1 punto.', { exact: true })).toBeVisible()
+  await expect(page.getByText('¡Vas bien!')).toHaveCount(0)
+  await page.goto(`/eps/tramites/${ID}/respuesta`)
+  await expect(page.locator('.eps-plazo')).toContainText('Plazo vencido')
+  await expect(page.getByText('¡Tú puedes!')).toHaveCount(0)
+})
+
+for (const [dias, valor, resumen, casillas] of [
+  [0, 'Vence hoy', 'Vence hoy', ['Hoy']],
+  [1, '1 día hábil', 'Queda 1 día hábil', ['Hoy', '🏁']],
+  [5, '5 días hábiles', 'Quedan 5 días hábiles', ['Hoy', '+1', '+2', '+3', '+4', '🏁']],
+  [10, '10 días hábiles', 'Quedan 10 días hábiles', ['Hoy', '+1', '+2', '+3', '…', '🏁']],
+] as const) {
+  test(`plazo de ${dias}: texto, lectura y casillas coinciden`, async ({ page }) => {
+    await preparar(page, [crear(dias)])
+    await page.goto(`/eps/tramites/${ID}/respuesta`)
+    await expect(page.locator('.eps-plazo__valor')).toHaveText(valor)
+    await expect(page.getByRole('list', { name: resumen, exact: true }).getByRole('listitem')).toHaveText([...casillas])
+  })
+}
+
+test('la gotita no tapa el texto de la tarjeta en celular', async ({ page }) => {
+  const conTarea = crear(5)
+  const informada = { ...crear(5), siguiente_accion: null,
+    respuesta_informada: { documento: 'Oficio de práctica 9', fecha_texto: '20 dic', canal: 'Mesa de Partes', cargo: null, verificada: false } }
+  const fichas = [conTarea]
+  await preparar(page, fichas)
+  for (const ficha of [conTarea, informada, { ...informada, respuesta_informada: null }]) {
+    fichas[0] = ficha as typeof conTarea
+    await page.goto(`/eps/tramites/${ID}`)
+    for (const width of [320, 360, 390, 430]) {
+      await page.setViewportSize({ width, height: 800 })
+      await expect(page.locator('.eps-tarea__gotita')).toBeVisible()
+      const tapadas = await page.locator('.eps-tarea').evaluate((tarjeta) => {
+        const g = tarjeta.querySelector('.eps-tarea__gotita')!.getBoundingClientRect()
+        const textos = document.createTreeWalker(tarjeta, NodeFilter.SHOW_TEXT)
+        let letras = ''
+        while (textos.nextNode()) {
+          const nodo = textos.currentNode as Text
+          for (let i = 0; i < nodo.data.length; i++) {
+            const rango = document.createRange()
+            rango.setStart(nodo, i)
+            rango.setEnd(nodo, i + 1)
+            const r = rango.getBoundingClientRect()
+            // 2 px de margen: la gotita se mueve un poco con su animación.
+            if (r.width && r.right > g.left + 2 && r.left < g.right - 2 && r.bottom > g.top + 6 && r.top < g.bottom - 6) letras += nodo.data[i]
+          }
+        }
+        return letras.trim()
+      })
+      expect(tapadas, `ancho ${width}`).toBe('')
+    }
+  }
+})
