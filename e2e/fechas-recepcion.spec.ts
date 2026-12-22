@@ -49,7 +49,7 @@ test('recepción sugiere hoy en Perú, conserva fechas editadas y advierte EPS s
   await page.getByRole('button', { name: 'Cargar PDF', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Cargar PDF recibido', exact: true })).toBeVisible()
   expect(envios.find(e => e.ruta.endsWith('/pdf'))?.cuerpo).toContain('2026-12-15')
-  await page.getByRole('button', { name: 'Vincular o registrar expediente', exact: true }).first().click()
+  await page.getByRole('button', { name: 'Incorporar documento', exact: true }).first().click()
   const dialogo = page.getByRole('dialog', { name: 'Incorporar documento', exact: true })
   await dialogo.getByRole('combobox', { name: 'Destino', exact: true }).selectOption('nuevo')
   const fechaIngreso = dialogo.locator('input[type="date"]')

@@ -81,7 +81,7 @@ export function RegistrarActuacion({ expediente, alCerrar, alGuardar, accionInic
             </select>
           </label>
           {items.find((a) => a.tipo === tipo)?.requiere_documento && !expediente.documentos?.length &&
-            <p className="mensaje">Coordinación DRE debe cargar el PDF recibido por Mesa de Partes y vincularlo a este expediente desde {puedeRecepcion ? <Link to="/sunass/recepcion" onClick={alCerrar}>Recepción de documentos</Link> : 'Recepción de documentos'}. Después actualiza esta ficha.</p>}
+            <p className="mensaje">Coordinación DRE debe cargar el PDF recibido por Mesa de Partes e incorporarlo a este expediente desde {puedeRecepcion ? <Link to="/sunass/recepcion" onClick={alCerrar}>Recepción de documentos</Link> : 'Recepción de documentos'}. Después actualiza esta ficha.</p>}
           <label className="campo">Fecha acreditada
             <input required={items.find((a) => a.tipo === tipo)?.requiere_documento} type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
           </label>
