@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { useContextoAgente } from '../../agente/useAgente'
 import { AvisoSimulado } from '../../components/AvisoSimulado'
 import { Chip, Fuente } from '../../components/Chip'
 import { Gotita, type PoseGotita } from '../../components/Gotita'
@@ -309,45 +308,6 @@ export function FichaDecision({ d }: { d: DecisionPublica }) {
 export function Decision() {
   const { id = '' } = useParams()
   const [resultado, reintentar] = useConsulta((signal) => obtenerDecision(id, signal), [id])
-  const d = resultado.estado === 'listo' ? resultado.datos : null
-
-  useContextoAgente(
-    d && {
-      espacio: `Consulta ciudadana · ${d.titulo}`,
-      caso: { tipo: 'publico', id: d.id },
-      publico: true,
-      preguntas: [
-        ...(!d.autorizado
-          ? [
-              {
-                pregunta: '¿Ya se decidió?',
-                respuesta: `${d.estado_publico === 'decision_publicada' ? 'La decisión está publicada; la ficha no incluye una cantidad autorizada.' : 'La decisión todavía no está publicada.'} Estado: ${TEXTO_ESTADO_PUBLICO[d.estado_publico].toLowerCase()} (${d.nota_estado}). ${d.resumen_ciudadano}${d.consulta ? ` Puedes opinar hasta el ${d.consulta.fecha_limite_texto}.` : ''}`,
-                fuentes: d.fuentes.map(citaFuente),
-                palabras: ['decid', 'aprob', 'autoriz', 'estado'],
-              },
-            ]
-          : []),
-        ...(d.autorizado
-          ? [
-              {
-                pregunta: '¿Qué se autorizó?',
-                respuesta: `Sunass autorizó ${d.autorizado.texto}${d.autorizado.monto_texto ? ` por ${d.autorizado.monto_texto}` : ''} el ${fechaLarga(d.autorizado.fecha)}. ${d.resumen_ciudadano}`,
-                fuentes: [d.autorizado.origen],
-                palabras: ['autoriz', 'aprob'],
-              },
-            ]
-          : []),
-        {
-          pregunta: '¿Cuánto se ha hecho?',
-          respuesta: d.ejecutado
-            ? `La EPS informa ${d.ejecutado.texto} al ${fechaLarga(d.ejecutado.fecha)}.${d.ejecutado.simulado ? ' Este dato es simulado para la demostración.' : ''}`
-            : 'La ficha publicada no incluye un dato de avance de ejecución.',
-          fuentes: d.ejecutado ? [d.ejecutado.origen] : [],
-          palabras: ['hecho', 'avance', 'ejecut', 'instal'],
-        },
-      ],
-    },
-  )
 
   return (
     <div className="pagina publico__pagina ficha">

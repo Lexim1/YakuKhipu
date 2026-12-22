@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { useContextoAgente } from '../../agente/useAgente'
 import { AvisoSimulado } from '../../components/AvisoSimulado'
 import { Chip, Fuente } from '../../components/Chip'
 import { Anillo, OlaAnimada, Puntos, TituloIcono } from '../../components/Graficos'
@@ -145,12 +144,6 @@ export function Decisiones() {
     setLugaresVistos([...new Set(resultado.datos.items.map((d) => d.localidad.split(',')[0].trim()).filter(Boolean))].slice(0, 4))
   }
   const lugares = lugaresVistos
-
-  useContextoAgente({
-    espacio: 'Consulta ciudadana',
-    publico: true,
-    preguntas: [],
-  })
 
   function irAPagina(nueva: number) {
     const siguientes = new URLSearchParams(parametros)
