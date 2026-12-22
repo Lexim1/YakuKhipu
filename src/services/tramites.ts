@@ -34,7 +34,7 @@ import type {
 let version = 0
 const oyentes = new Set<() => void>()
 
-function avisarCambio() {
+export function avisarCambio() {
   version += 1
   oyentes.forEach((oyente) => oyente())
 }
