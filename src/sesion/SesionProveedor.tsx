@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { escucharSesionPerdida } from '../services/api'
+import { olvidarBorradoresAviso } from '../services/borradorAviso'
 import { cerrarSesion, obtenerSesion } from '../services/sesion'
 import type { Sesion } from '../types/sesion'
 import { ContextoSesion, type ValorSesion } from './contexto'
@@ -33,6 +34,7 @@ export function SesionProveedor({ children }: { children: ReactNode }) {
     try {
       cierreInstitucional = await cerrarSesion()
     } finally {
+      olvidarBorradoresAviso()
       setSesion(null)
     }
     // Con Keycloak, también se cierra la sesión del proveedor; vuelve al portal al terminar.
