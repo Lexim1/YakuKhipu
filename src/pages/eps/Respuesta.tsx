@@ -12,7 +12,7 @@ import { informarRespuesta, obtenerTramiteEps } from '../../services/eps'
 import { useConsulta } from '../../services/useConsulta'
 import type { RespuestaInformada, SiguienteAccionEps, TramiteEps } from '../../types/eps'
 import { NOMBRE_PROCEDIMIENTO } from '../../types/tramite'
-import { textoFechaLimite, tonoPlazo, valorPlazo } from './plazos'
+import { casillasPlazo, resumenPlazo, textoFaltan, textoFechaLimite, tonoPlazo, valorPlazo } from './plazos'
 import { hoyIso } from '../../services/fechas'
 import { ChipRespuesta, NavegacionEps } from './comun'
 
@@ -85,7 +85,7 @@ function ListaRequisitos({
           <p className="texto-pequeno texto-suave">
             {completo
               ? 'Presenta tu respuesta por Mesa de Partes y luego avísanos aquí.'
-              : `Te ${total - listos.size === 1 ? 'falta 1 punto' : `faltan ${total - listos.size} puntos`}. ¡Marca cada uno cuando lo tengas!`}
+              : `${textoFaltan(total - listos.size)}. ¡Marca cada uno cuando lo tengas!`}
           </p>
         </div>
       </div>
@@ -304,7 +304,9 @@ function PrepararRespuesta({ tramite, accion }: { tramite: TramiteEps; accion: S
           <p className="saludo__titulo">
             {accion.requisitos.length > 0 && listos.size === accion.requisitos.length
               ? '¡Lo lograste! Ya puedes presentar 🎉'
-              : '¡Tú puedes! Vamos paso a paso 💪'}
+              : tonoPlazo(accion.dias_restantes) === 'peligro'
+                ? 'Vamos paso a paso, tú puedes 💪'
+                : '¡Tú puedes! Vamos paso a paso 💪'}
           </p>
           <p>{tramite.resumen}</p>
         </div>
@@ -354,11 +356,11 @@ function PrepararRespuesta({ tramite, accion }: { tramite: TramiteEps; accion: S
                 {valorPlazo(accion.dias_restantes)}
               </p>
               {accion.dias_restantes != null && accion.dias_restantes >= 0 && (
-                <ol className="plazo-vivo__dias" aria-label={`Quedan ${accion.dias_restantes} días hábiles`}>
+                <ol className="plazo-vivo__dias" aria-label={resumenPlazo(accion.dias_restantes)}>
                   <li className="hoy">Hoy</li>
-                  {Array.from({ length: Math.min(accion.dias_restantes, 5) }, (_, k) => (
-                    <li key={k} className={k === Math.min(accion.dias_restantes!, 5) - 1 ? 'vence' : ''}>
-                      {k === Math.min(accion.dias_restantes!, 5) - 1 ? '🏁' : `+${k + 1}`}
+                  {casillasPlazo(accion.dias_restantes).map((casilla) => (
+                    <li key={casilla} className={casilla === '🏁' ? 'vence' : ''}>
+                      {casilla}
                     </li>
                   ))}
                 </ol>
@@ -384,7 +386,10 @@ function PrepararRespuesta({ tramite, accion }: { tramite: TramiteEps; accion: S
             </h2>
             <ol className="pasos-presentar">
               <li>
-                <span aria-hidden="true">📄</span> Junta los {accion.requisitos.length || ''} puntos en tu documento
+                <span aria-hidden="true">📄</span>{' '}
+                {accion.requisitos.length > 1
+                  ? `Junta los ${accion.requisitos.length} puntos en tu documento`
+                  : 'Junta lo que pide el oficio en tu documento'}
               </li>
               <li>
                 <span aria-hidden="true">🖥️</span> Preséntalo por {accion.canal}
