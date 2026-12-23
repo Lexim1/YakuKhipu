@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
-import { useLocation } from 'react-router'
+import { Link } from 'react-router'
 import { ROLES_SUNASS, rolSunass } from '../sesion/roles'
 import { useSesion } from '../sesion/useSesion'
 import { LayoutInterno } from './LayoutInterno'
-import { menuSunass, rutaPermitida } from './menus'
+import { menuSunass, nombreVista, primeraVistaPermitida, rutaPermitida } from './menus'
 
 /**
  * Vista SUNASS: el menú sale de los permisos que entrega el backend (o del rol en el modo de ejemplos)
@@ -31,18 +31,38 @@ export function LayoutSunass() {
  */
 export function SoloPerfil({ ruta, children }: { ruta: string; children: ReactNode }) {
   const { sesion } = useSesion()
-  const { pathname } = useLocation()
   if (rutaPermitida(sesion, ruta)) return <>{children}</>
-  const perfil = ROLES_SUNASS[rolSunass(sesion)]
+  const rol = rolSunass(sesion)
+  const perfil = ROLES_SUNASS[rol]
+  const vista = nombreVista(ruta) ?? 'esta vista'
+  const salida = primeraVistaPermitida(sesion)
   return (
     <div className="pagina">
       <h1>Esta vista no corresponde a tu perfil</h1>
       <div className="mensaje">
-        <p>
-          {perfil.cargo} trabaja con {perfil.ambito.toLowerCase()}. Tu cuenta no tiene permiso para{' '}
-          <code>{pathname}</code>; si lo necesitas, pídelo a Jefatura DRE.
-        </p>
+        {rol === 'sin_rol' ? (
+          <p>
+            No pudimos reconocer el perfil SUNASS de tu cuenta, por eso no se muestra «{vista}». Pide a Jefatura DRE que
+            revise tu acceso.
+          </p>
+        ) : (
+          <p>
+            {perfil.cargo} trabaja con {perfil.ambito.toLowerCase()}. Tu cuenta no tiene permiso para ver «{vista}»; si
+            lo necesitas, pídelo a Jefatura DRE.
+          </p>
+        )}
       </div>
+      <p>
+        {salida ? (
+          <Link className="boton boton--primario" to={salida.ruta}>
+            Ir a {salida.texto}
+          </Link>
+        ) : (
+          <Link className="boton boton--secundario" to="/">
+            Volver al inicio
+          </Link>
+        )}
+      </p>
     </div>
   )
 }
