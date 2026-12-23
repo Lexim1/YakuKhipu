@@ -51,6 +51,10 @@ export async function informarRespuesta(id: string, datos: NuevaRespuesta, clave
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': clave },
     body: JSON.stringify(datos),
+  }).catch((error: unknown) => {
+    // El mensaje general habla de «ver»; aquí la persona intentaba enviar.
+    if (error instanceof ErrorApi && error.estado === 403) throw new ErrorApi(403, 'No tienes permiso para enviar este aviso.')
+    throw error
   })
   // El menú EPS vuelve a consultar y deja de mostrar la tarea ya informada.
   avisarCambio()
