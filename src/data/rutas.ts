@@ -151,22 +151,22 @@ export const RUTAS: Record<string, TarjetaRuta> = {
     ],
   },
   'ufi-informe': {
-    antetitulo: 'Uso del fondo · caso simulado',
+    antetitulo: 'Uso del fondo · guía del informe único',
     titulo: 'Informe único',
     texto:
-      'Visado SRT: registrado.\nFirma DRE: registrada.\nFirma OAJ: registrada.\n\nEl mismo informe reúne las tres intervenciones. DRE prepara el memorando a Gerencia.',
+      'El mismo informe reúne tres intervenciones: visado de SRT, firma de DRE y firma de OAJ.\n\nCada intervención se registra adjuntando el documento firmado por ese órgano; el registro en el portal no reemplaza la firma. Con las tres, DRE prepara el memorando a Gerencia.',
     opciones: [
-      { texto: 'Ver ejemplo de firma pendiente', destino: 'ufi-firma-pendiente' },
+      { texto: 'Ver qué pasa si falta una firma', destino: 'ufi-firma-pendiente' },
       { texto: 'Ver elevación y decisión', destino: 'ufi-decision' },
     ],
   },
   'ufi-firma-pendiente': {
-    antetitulo: 'Uso del fondo · ejemplo de firma pendiente',
-    titulo: 'Pendiente de firma de OAJ',
-    subtitulo: 'Informe único · versión en revisión',
+    antetitulo: 'Uso del fondo · guía · si falta una firma',
+    titulo: 'Si falta la firma de OAJ',
+    subtitulo: 'Informe único · situación posible',
     texto:
-      'SRT: visado registrado.\nDRE: firma registrada.\nOAJ: firma pendiente.\n\nAcción pendiente: OAJ revisa y firma esta versión. DRE podrá remitir el informe completo a Gerencia.',
-    opciones: [{ texto: 'Ver informe con firmas completas', destino: 'ufi-informe' }],
+      'Si el expediente tiene el visado de SRT y la firma de DRE, pero no la de OAJ, el informe queda a la espera de esa firma.\n\nCuando OAJ firme, se registra su documento y DRE puede remitir el informe completo a Gerencia.',
+    opciones: [{ texto: 'Volver al informe único', destino: 'ufi-informe' }],
   },
   'ufi-decision': {
     antetitulo: 'Uso del fondo · decisión',
@@ -182,10 +182,10 @@ export const RUTAS: Record<string, TarjetaRuta> = {
     titulo: 'Ruta por etapas',
     texto: 'Cada etapa tiene su propio inicio y plazo de referencia.',
     opciones: [
-      { texto: 'Inicio · 30 DH', destino: 'rp-inicio' },
-      { texto: 'Evaluación · 60 DH', destino: 'rp-evaluacion' },
-      { texto: 'Difusión · 45 DH', destino: 'rp-difusion' },
-      { texto: 'Aprobación · 60 DH', destino: 'rp-aprobacion' },
+      { texto: 'Inicio · 30 DH de referencia', destino: 'rp-inicio' },
+      { texto: 'Evaluación · 60 DH de referencia', destino: 'rp-evaluacion' },
+      { texto: 'Difusión · 45 DH de referencia', destino: 'rp-difusion' },
+      { texto: 'Aprobación · 60 DH de referencia', destino: 'rp-aprobacion' },
     ],
   },
   'rp-inicio': {
@@ -266,7 +266,7 @@ export const RUTAS: Record<string, TarjetaRuta> = {
 
   // Avisos que ve la EPS
   'eps-cpi-completa': {
-    antetitulo: 'Aviso a la EPS · Cambio del programa',
+    antetitulo: 'Ejemplo de aviso a la EPS · Cambio del programa',
     titulo: 'Completa tu solicitud',
     subtitulo: 'Subsanación · plazo indicado en tu oficio',
     texto:
@@ -274,7 +274,7 @@ export const RUTAS: Record<string, TarjetaRuta> = {
     opciones: [],
   },
   'eps-cpi-cerro': {
-    antetitulo: 'Aviso a la EPS · Cambio del programa',
+    antetitulo: 'Ejemplo de aviso a la EPS · Cambio del programa',
     titulo: 'Tu procedimiento se cerró',
     subtitulo: 'Trámite concluido',
     texto:
@@ -282,14 +282,14 @@ export const RUTAS: Record<string, TarjetaRuta> = {
     opciones: [],
   },
   'eps-ufi-completa': {
-    antetitulo: 'Aviso a la EPS · Uso del fondo',
+    antetitulo: 'Ejemplo de aviso a la EPS · Uso del fondo',
     titulo: 'Completa tu solicitud',
     subtitulo: 'Subsanación · plazo indicado en tu oficio',
     texto: 'Revisa el requisito observado en el oficio. Presenta el sustento por Mesa de Partes y conserva tu cargo.',
     opciones: [],
   },
   'eps-ufi-sustento': {
-    antetitulo: 'Aviso a la EPS · Uso del fondo',
+    antetitulo: 'Ejemplo de aviso a la EPS · Uso del fondo',
     titulo: 'Envía el sustento solicitado',
     subtitulo: 'Respuesta · plazo indicado en tu oficio',
     texto:
@@ -297,7 +297,7 @@ export const RUTAS: Record<string, TarjetaRuta> = {
     opciones: [],
   },
   'eps-ufi-archivado': {
-    antetitulo: 'Aviso a la EPS · Uso del fondo',
+    antetitulo: 'Ejemplo de aviso a la EPS · Uso del fondo',
     titulo: 'Tu trámite fue archivado',
     subtitulo: 'Trámite concluido',
     texto:
@@ -305,7 +305,7 @@ export const RUTAS: Record<string, TarjetaRuta> = {
     opciones: [],
   },
   'eps-rp-requisitos': {
-    antetitulo: 'Aviso a la EPS · Revisión periódica',
+    antetitulo: 'Ejemplo de aviso a la EPS · Revisión periódica',
     titulo: 'Completa los requisitos',
     subtitulo: 'Subsanación · revisa la fecha notificada',
     texto:
@@ -313,7 +313,7 @@ export const RUTAS: Record<string, TarjetaRuta> = {
     opciones: [],
   },
   'eps-rp-informacion': {
-    antetitulo: 'Aviso a la EPS · Revisión periódica',
+    antetitulo: 'Ejemplo de aviso a la EPS · Revisión periódica',
     titulo: 'Envía la información adicional',
     subtitulo: 'Respuesta · revisa la fecha notificada',
     texto:
@@ -321,7 +321,7 @@ export const RUTAS: Record<string, TarjetaRuta> = {
     opciones: [],
   },
   'eps-rp-comentarios': {
-    antetitulo: 'Aviso a la EPS · Revisión periódica',
+    antetitulo: 'Ejemplo de aviso a la EPS · Revisión periódica',
     titulo: 'Puedes enviar comentarios',
     subtitulo: 'Difusión pública · ejemplo simulado',
     texto:
@@ -329,14 +329,14 @@ export const RUTAS: Record<string, TarjetaRuta> = {
     opciones: [],
   },
   'eps-rp-inadmisible': {
-    antetitulo: 'Aviso a la EPS · Revisión periódica',
+    antetitulo: 'Ejemplo de aviso a la EPS · Revisión periódica',
     titulo: 'Solicitud inadmisible',
     subtitulo: 'Trámite concluido',
     texto: 'Consulta en la resolución notificada el motivo y las indicaciones para tu caso.',
     opciones: [],
   },
   'eps-rp-improcedente': {
-    antetitulo: 'Aviso a la EPS · Revisión periódica',
+    antetitulo: 'Ejemplo de aviso a la EPS · Revisión periódica',
     titulo: 'Solicitud improcedente',
     subtitulo: 'Trámite concluido',
     texto: 'Consulta en la resolución notificada el motivo y las indicaciones para tu caso.',
