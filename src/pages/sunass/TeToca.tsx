@@ -6,6 +6,7 @@ import { Gotita, type PoseGotita } from '../../components/Gotita'
 import { IconoChispa, IconoEnlace, IconoFlecha } from '../../components/Iconos'
 import { Contenido, SinResultados } from '../../components/Mensajes'
 import { obtenerBandeja, useVersionTramites } from '../../services/tramites'
+import { usarEjemplos } from '../../services/api'
 import { useConsulta } from '../../services/useConsulta'
 import { useSesion } from '../../sesion/useSesion'
 import type { AvisoAgente, BandejaTareas, Tarea, UrgenciaTarea } from '../../types/tramite'
@@ -136,22 +137,33 @@ export function TeToca() {
   useContextoAgente({
     espacio: 'Espacio SUNASS · Te toca actuar',
     cartera: true,
-    preguntas: [
-      {
-        pregunta: '¿Por dónde empiezo hoy?',
-        respuesta:
-          'Por validar el vínculo del Oficio 1628 en CPI-2026-0007: el agente propone que responde al Oficio 156 y, mientras no se valide, el documento sigue por asociar.',
-        fuentes: ['Oficio 1628 · pág. 1'],
-        palabras: ['empiezo', 'primero', 'urgente', 'hoy'],
-      },
-      {
-        pregunta: '¿Qué cifra no tiene documento?',
-        respuesta:
-          'Los 19 935 medidores de EPS Tacna llegaron por correo el 20 de agosto y el correo no consta en el expediente. Pide que lo formalicen por Mesa de Partes.',
-        fuentes: ['Correo del 20 ago', 'RCD 032 · nota 9'],
-        palabras: ['cifra', 'documento', 'correo'],
-      },
-    ],
+    // Las preguntas con casos concretos son del modo de ejemplos; con datos reales no se afirman cifras ni EPS fijas.
+    preguntas: usarEjemplos
+      ? [
+        {
+          pregunta: '¿Por dónde empiezo hoy?',
+          respuesta:
+            'Por validar el vínculo del Oficio 1628 en CPI-2026-0007: el agente propone que responde al Oficio 156 y, mientras no se valide, el documento sigue por asociar.',
+          fuentes: ['Oficio 1628 · pág. 1'],
+          palabras: ['empiezo', 'primero', 'urgente', 'hoy'],
+        },
+        {
+          pregunta: '¿Qué cifra no tiene documento?',
+          respuesta:
+            'Los 19 935 medidores de EPS Tacna llegaron por correo el 20 de agosto y el correo no consta en el expediente. Pide que lo formalicen por Mesa de Partes.',
+          fuentes: ['Correo del 20 ago', 'RCD 032 · nota 9'],
+          palabras: ['cifra', 'documento', 'correo'],
+        },
+        ]
+      : [
+        {
+          pregunta: '¿Por dónde empiezo hoy?',
+          respuesta:
+            'Por las tareas de arriba: la lista ya está ordenada por urgencia (vencidas, luego por vencer). Cada tarjeta indica el documento del que sale.',
+          fuentes: ['Plazos de cada expediente'],
+          palabras: ['empiezo', 'primero', 'urgente', 'hoy'],
+        },
+        ],
   })
 
   return (

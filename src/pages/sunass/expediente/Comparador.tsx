@@ -1,4 +1,5 @@
 import { useAgente } from '../../../agente/useAgente'
+import { usarEjemplos } from '../../../services/api'
 import { Chip, Fuente } from '../../../components/Chip'
 import { IconoChispa, IconoFlecha } from '../../../components/Iconos'
 import type { Comparador as Tipo } from '../../../types/tramite'
@@ -26,7 +27,8 @@ export function Comparador({ datos, verImpacto }: { datos: Tipo; verImpacto?: ()
         {datos.aviso && (
           <div className="fila-chips" style={{ justifyContent: 'space-between' }}>
             <p className="texto-suave">{datos.aviso}</p>
-            {chatHabilitado && <button
+            {/* El borrador de este pedido existe solo en el caso de ejemplo CPI-2026-0007. */}
+            {chatHabilitado && usarEjemplos && <button
               type="button"
               className="boton boton--secundario"
               onClick={() => abrir('Redacta el pedido a la EPS para formalizar la cifra de 19 935')}

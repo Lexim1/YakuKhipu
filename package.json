@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test:contract": "node tests/contract.mjs",
     "test:sync": "node --test tests/sincronizar-portal.test.mjs tests/revisores-pr.test.mjs",
+    "test:sin-ejemplos": "node --test tests/sin-ejemplos.test.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {

@@ -7,6 +7,7 @@ import { Gotita, type PoseGotita } from '../../components/Gotita'
 import { CifrasSaludo, Dona, Saludo, type TonoSegmento } from '../../components/Graficos'
 import { Contenido, SinResultados } from '../../components/Mensajes'
 import { listarAlertas } from '../../services/tramites'
+import { usarEjemplos } from '../../services/api'
 import { useConsulta } from '../../services/useConsulta'
 import type { Alerta, TipoAlerta } from '../../types/tramite'
 
@@ -70,15 +71,26 @@ export function Alertas() {
   useContextoAgente({
     espacio: 'Espacio SUNASS · Alertas',
     cartera: true,
-    preguntas: [
-      {
-        pregunta: '¿Qué alerta atiendo primero?',
-        respuesta:
-          'Las dos vencidas: RP-2025-0001 (EPS Selva Alta) superó el plazo de referencia de su etapa y CPI-2026-0004 (EPS Manantial) lleva 37 de 30 días hábiles en Gerencia General.',
-        fuentes: ['Bitácora del expediente'],
-        palabras: ['primero', 'urgente', 'prioridad'],
-      },
-    ],
+    // Las preguntas con casos concretos son del modo de ejemplos; con datos reales no se afirman cifras ni EPS fijas.
+    preguntas: usarEjemplos
+      ? [
+        {
+          pregunta: '¿Qué alerta atiendo primero?',
+          respuesta:
+            'Las dos vencidas: RP-2025-0001 (EPS Selva Alta) superó el plazo de referencia de su etapa y CPI-2026-0004 (EPS Manantial) lleva 37 de 30 días hábiles en Gerencia General.',
+          fuentes: ['Bitácora del expediente'],
+          palabras: ['primero', 'urgente', 'prioridad'],
+        },
+        ]
+      : [
+        {
+          pregunta: '¿Qué alerta atiendo primero?',
+          respuesta:
+            'Las vencidas, luego las que pasaron el 75 % del plazo. Cada alerta indica qué regla la activó y de qué documento sale.',
+          fuentes: ['Reglas de alerta'],
+          palabras: ['primero', 'urgente', 'prioridad'],
+        },
+        ],
   })
 
   return (
