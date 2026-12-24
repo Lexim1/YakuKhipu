@@ -42,7 +42,6 @@ test('solicitud UFI nueva → jefatura → coordinación → analista → EPS �
     await page.getByLabel('Fecha del documento').fill(dato.fecha)
     await page.locator('select[name="eps_id"]').selectOption(escenario.ufi_eps_id)
     await page.locator('input[type="file"]').setInputFiles(dato.archivo)
-    await page.getByRole('checkbox', { name: 'Material ficticio de práctica' }).check()
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual((page.viewportSize()?.width ?? 1365)+2)
     const received = page.waitForResponse(r => r.url().endsWith('/api/recepcion/pdf') && r.request().method()==='POST')
     await page.locator('form').getByRole('button', { name: 'Cargar PDF', exact: true }).click()
