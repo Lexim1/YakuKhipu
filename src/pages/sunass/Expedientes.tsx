@@ -107,7 +107,9 @@ export function Expedientes() {
           const vencidos = contar('vencido')
           const porVencer = contar('por_vencer')
           const enPlazo = contar('en_plazo')
-          const otros = items.length - vencidos - porVencer - enPlazo
+          // «N en trámite» excluye los concluidos; el semáforo los muestra aparte para que ambas cifras cuadren.
+          const concluidos = contar('concluido')
+          const otros = items.length - vencidos - porVencer - enPlazo - concluidos
           return (
             <>
               <div className="bento-arriba">
@@ -130,12 +132,13 @@ export function Expedientes() {
                     <span>Semáforo de plazos</span>
                   </h2>
                   <Dona
-                    etiqueta={`Expedientes: ${vencidos} vencidos, ${porVencer} por vencer, ${enPlazo} en plazo, ${otros} otros`}
+                    etiqueta={`Expedientes: ${vencidos} vencidos, ${porVencer} por vencer, ${enPlazo} en plazo, ${otros} sin plazo validado, ${concluidos} concluidos`}
                     segmentos={[
                       { texto: 'Vencidos', valor: vencidos, tono: 'peligro' },
                       { texto: 'Por vencer', valor: porVencer, tono: 'aviso' },
                       { texto: 'En plazo', valor: enPlazo, tono: 'ok' },
-                      { texto: 'Otros', valor: otros, tono: 'neutro' },
+                      { texto: 'Sin plazo validado', valor: otros, tono: 'neutro' },
+                      { texto: 'Concluidos', valor: concluidos, tono: 'neutro' },
                     ]}
                   />
                 </section>

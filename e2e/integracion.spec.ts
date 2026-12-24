@@ -113,7 +113,7 @@ test('OIDC, datos reales y recorrido PDF → expediente → analista → ciudada
   // Incorporar una recepción distinta como respuesta; el oficio inicial no puede verificarla.
   const intake = await coordinator.request.post(base + '/api/recepcion/pdf', { headers: { Origin: base }, multipart: {
     titulo: 'Respuesta sintética ' + ref, referencia: 'Oficio sintético QA ' + ref, fecha_documento: '2026-11-20',
-    eps_id: scenario.qa_eps_id, simulado: 'true', archivo: { name: 'respuesta-qa.pdf', mimeType: 'application/pdf', buffer: fs.readFileSync(process.env.QA_TEST_PDF!) },
+    eps_id: scenario.qa_eps_id, archivo: { name: 'respuesta-qa.pdf', mimeType: 'application/pdf', buffer: fs.readFileSync(process.env.QA_TEST_PDF!) },
   } })
   expect(intake.status()).toBe(202); const answerId = (await intake.json()).id
   await expect.poll(async () => (await (await coordinator.request.get(base + '/api/recepcion')).json()).items.find((d: { id: string }) => d.id === answerId)?.procesamiento_pdf?.estado, { timeout: 90_000 }).toBe('listo')
