@@ -54,7 +54,7 @@ test('solicitud UFI nueva → jefatura → coordinación → analista → EPS �
     }, { timeout: 90_000, intervals: [500,1000,2000] }).toBe('listo')
     console.log('UFI · PDF procesado', key)
     await page.reload()
-    await page.locator(`article[aria-labelledby="doc-${did}"]`).getByRole('button', { name:'Vincular o registrar expediente' }).click()
+    await page.locator(`article[aria-labelledby="doc-${did}"]`).getByRole('button', { name:'Incorporar documento' }).click()
     const dialogo = page.getByRole('dialog', { name: 'Incorporar documento', exact: true })
     if (nuevo) {
       await dialogo.getByRole('combobox', { name:'Destino', exact:true }).selectOption('nuevo')

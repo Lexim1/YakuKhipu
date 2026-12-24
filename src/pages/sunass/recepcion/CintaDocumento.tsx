@@ -13,7 +13,7 @@ export function CintaDocumento({ doc }: { doc: DocumentoRecibido }) {
   const pasos: { texto: string; emoji: string; estado: EstadoPaso }[] = [
     { texto: 'Recibido', emoji: '📥', estado: 'hecho' },
     { texto: 'Leído por Yaku', emoji: '🔎', estado: lectura },
-    { texto: 'Listo para vincular', emoji: '🔗', estado: listo ? 'hecho' : 'pendiente' },
+    { texto: 'Listo para incorporar', emoji: '🔗', estado: listo ? 'hecho' : 'pendiente' },
   ]
   return (
     <ol className="cinta-doc" aria-label="Estado del documento" aria-live="polite">
