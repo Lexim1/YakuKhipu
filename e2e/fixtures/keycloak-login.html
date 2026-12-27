@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- Plantilla local con la estructura del login de Keycloak (tema keycloak.v2) para probar el tema yakukhipu sin servicios externos. -->
+<html class="login-pf" lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Iniciar sesión · YakuKhipu</title>
+</head>
+<body>
+  <div class="pf-v5-c-login">
+    <div class="pf-v5-c-login__container">
+      <header id="kc-header" class="pf-v5-c-login__header">
+        <div id="kc-header-wrapper" class="pf-v5-c-brand">YakuKhipu</div>
+      </header>
+      <main class="pf-v5-c-login__main">
+        <div class="pf-v5-c-login__main-header">
+          <h1 id="kc-page-title" class="pf-v5-c-title pf-m-3xl">Inicia sesión en tu cuenta</h1>
+        </div>
+        <div class="pf-v5-c-login__main-body">
+          <form id="kc-form-login" class="pf-v5-c-form" onsubmit="return false" action="#" method="post" novalidate>
+            <div class="pf-v5-c-form__group">
+              <label class="pf-v5-c-form__label" for="username">Usuario o correo</label>
+              <span class="pf-v5-c-form-control"><input id="username" name="username" type="text" autocomplete="username" /></span>
+            </div>
+            <div class="pf-v5-c-form__group">
+              <label class="pf-v5-c-form__label" for="password">Contraseña</label>
+              <span class="pf-v5-c-form-control"><input id="password" name="password" type="password" autocomplete="current-password" /></span>
+            </div>
+            <div id="kc-form-options" class="pf-v5-c-form__group"><label><input type="checkbox" name="rememberMe" /> Recordarme</label></div>
+            <div class="pf-v5-c-form__group pf-m-action">
+              <input id="kc-login" class="pf-v5-c-button pf-m-primary pf-m-block" name="login" type="submit" value="Iniciar sesión" />
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
