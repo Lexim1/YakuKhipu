@@ -9,6 +9,7 @@ import { CifrasSaludo, Dona, Saludo } from '../../components/Graficos'
 import { Contenido, SinResultados } from '../../components/Mensajes'
 import { listarExpedientes } from '../../services/tramites'
 import { buscarExpedientes } from '../../services/busqueda'
+import { usarEjemplos } from '../../services/api'
 import { useConsulta } from '../../services/useConsulta'
 import { ROLES_SUNASS, rolSunass } from '../../sesion/roles'
 import { useSesion } from '../../sesion/useSesion'
@@ -49,15 +50,26 @@ export function Expedientes() {
   useContextoAgente({
     espacio: 'Espacio SUNASS · Expedientes',
     cartera: true,
-    preguntas: [
-      {
-        pregunta: '¿Qué expedientes atiendo primero?',
-        respuesta:
-          'Dos están vencidos: RP-2025-0001 (EPS Selva Alta, 64 de 60 días hábiles en aprobación) y CPI-2026-0004 (EPS Manantial, 37 de 30, en Gerencia General). Luego vienen RP-2026-0002 y UFI-2026-0001, que pasaron el 75 % de su plazo.',
-        fuentes: ['Bitácora del expediente'],
-        palabras: ['primero', 'urgente', 'vencid'],
-      },
-    ],
+    // Las preguntas con casos concretos son del modo de ejemplos; con datos reales no se afirman cifras ni EPS fijas.
+    preguntas: usarEjemplos
+      ? [
+        {
+          pregunta: '¿Qué expedientes atiendo primero?',
+          respuesta:
+            'Dos están vencidos: RP-2025-0001 (EPS Selva Alta, 64 de 60 días hábiles en aprobación) y CPI-2026-0004 (EPS Manantial, 37 de 30, en Gerencia General). Luego vienen RP-2026-0002 y UFI-2026-0001, que pasaron el 75 % de su plazo.',
+          fuentes: ['Bitácora del expediente'],
+          palabras: ['primero', 'urgente', 'vencid'],
+        },
+        ]
+      : [
+        {
+          pregunta: '¿Qué expedientes atiendo primero?',
+          respuesta:
+            'Los vencidos y luego los que pasaron el 75 % de su plazo. Usa el filtro «Situación» para verlos juntos.',
+          fuentes: ['Plazos de cada expediente'],
+          palabras: ['primero', 'urgente', 'vencid'],
+        },
+        ],
   })
 
   function cambiar(nombre: string, valor: string) {
@@ -217,7 +229,7 @@ export function Expedientes() {
                     <tbody>
                       {visibles.map((t) => {
                         const s = SEMAFORO[t.plazo.situacion]
-                        const completo = t.id === 'CPI-2026-0007'
+                        const completo = usarEjemplos && t.id === 'CPI-2026-0007'
                         return (
                           <tr key={t.id} className={`fila-viva fila-viva--${t.plazo.situacion}`}>
                             <td>
