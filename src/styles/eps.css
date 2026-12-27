@@ -244,23 +244,6 @@
   padding-bottom: 14px;
 }
 
-.eps-requisitos__cabecera {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--espacio-4);
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--color-borde);
-}
-
-.eps-requisitos__cabecera h2 {
-  font-size: var(--texto-md);
-}
-
-.eps-requisitos__barra {
-  width: min(216px, 40%);
-}
-
 .eps-requisitos__lista {
   list-style: none;
   margin: 0 0 var(--espacio-3);
@@ -488,10 +471,6 @@
 
   .eps-requisito__estado {
     display: none;
-  }
-
-  .eps-requisitos__cabecera h2 {
-    white-space: nowrap;
   }
 
   .tarjeta.eps-requisitos,

@@ -7,13 +7,13 @@ const ID = 'PRUEBA-TEXTOS'
 const sesion = { usuario_id: 'qa', nombre: 'Cuenta QA', perfil: 'eps', rol_id: 'eps', eps_id: 'eps-ficticia',
   eps: 'EPS Ficticia S.A.', simulado: true, permisos: ['expediente.consultar'] }
 
-function crear(dias: number | null, puntos = 3) {
+function crear(dias: number | null, puntos = 3, fecha: string | null = null) {
   const requisitos = Array.from({ length: puntos }, (_, i) => ({ id: `r${i + 1}`, texto: `Sustento ${i + 1}`, preparado: false }))
   return { id: ID, eps: sesion.eps, procedimiento: 'CPI', titulo: 'Trámite de práctica', simulado: true, version: 1,
     estado: 'requiere_respuesta', estado_texto: 'Necesitamos tu respuesta', resumen: 'Sunass necesita información.',
     aviso: null, documentos: [], seguimiento: [], respuesta_informada: null as object | null,
     siguiente_accion: { tipo: 'informar_presentacion', etiqueta: 'Respuesta', titulo: 'Responde el Oficio Z', texto: 'Preparar respuesta',
-      instrucciones: 'Presenta el sustento.', canal: 'Mesa de Partes', fecha_limite: null, fecha_texto: dias == null ? null : '30 dic',
+      instrucciones: 'Presenta el sustento.', canal: 'Mesa de Partes', fecha_limite: null, fecha_texto: dias == null ? fecha : '30 dic',
       fecha_detalle: null, dias_restantes: dias, fuente_documento_id: null, requisitos } as any }
 }
 
@@ -101,4 +101,39 @@ test('la gotita no tapa el texto de la tarjeta en celular', async ({ page }) => 
       expect(tapadas, `ancho ${width}`).toBe('')
     }
   }
+})
+
+test('fecha sin días calculados: se muestra por validar, sin afirmar que vence ese día', async ({ page }) => {
+  await preparar(page, [crear(null, 3, '30 dic')])
+  for (const ruta of ['/eps/tramites', `/eps/tramites/${ID}`, `/eps/tramites/${ID}/respuesta`]) {
+    await page.goto(ruta)
+    await expect(page.locator('main').getByText(/Fecha indicada: 30 dic · por validar/).filter({ visible: true }).first()).toBeVisible()
+    await expect(page.locator('main').getByText(/Vence|Venció|días? hábil/)).toHaveCount(0)
+  }
+})
+
+test('«Por validar» en lugar de fecha: remite al oficio y no lo muestra como fecha', async ({ page }) => {
+  await preparar(page, [crear(null, 3, 'Por validar')])
+  for (const ruta of ['/eps/tramites', `/eps/tramites/${ID}`, `/eps/tramites/${ID}/respuesta`]) {
+    await page.goto(ruta)
+    await expect(page.locator('main').getByText(/Plazo indicado en tu oficio|Revisa tu oficio/).filter({ visible: true }).first()).toBeVisible()
+    await expect(page.getByText(/Fecha indicada/)).toHaveCount(0)
+  }
+})
+
+test('sin documentos: lo dice, y la fuente del plazo queda por validar', async ({ page }) => {
+  const ficha = crear(5)
+  await preparar(page, [ficha])
+  await page.goto(`/eps/tramites/${ID}`)
+  await expect(page.getByText('Todavía no hay documentos en este trámite.')).toBeVisible()
+  await page.goto(`/eps/tramites/${ID}/respuesta`)
+  await expect(page.locator('.eps-plazo')).toContainText('Fuente por validar')
+
+  ficha.documentos = [{ id: 'd1', titulo: 'Oficio de práctica 9', pagina: null }] as never[]
+  await page.goto(`/eps/tramites/${ID}`)
+  await expect(page.locator('.eps-documentos')).toContainText('Oficio de práctica 9')
+  await expect(page.getByText('Todavía no hay documentos en este trámite.')).toHaveCount(0)
+  await page.goto(`/eps/tramites/${ID}/respuesta`)
+  await expect(page.locator('.eps-plazo')).toContainText('Oficio de práctica 9')
+  await expect(page.getByText('Fuente por validar')).toHaveCount(0)
 })
