@@ -13,7 +13,7 @@ export function DocumentosExpediente({ expediente, puedeRevisar, alActualizar }:
     {expediente.documentos?.length ? <ul className="lista-simple">{expediente.documentos.map((d) => <li key={d.id} className="documentos-expediente__fila">
       <span>{d.titulo}</span><button className="boton boton--secundario" type="button" onClick={() => setId(d.id)}>Leer documento</button>
       {puedeRevisar && <button className="boton boton--secundario" type="button" aria-label={`Revisar acceso EPS: ${d.titulo}`} onClick={() => setRevision(d.id)}>Revisar acceso EPS</button>}
-    </li>)}</ul> : <p>No hay documentos incorporados. Coordinación puede recibirlos y vincularlos desde Recepción.</p>}
+    </li>)}</ul> : <p>No hay documentos incorporados. Coordinación puede recibirlos e incorporarlos desde Recepción.</p>}
     {id && <LectorDocumento id={id} alCerrar={() => setId(null)} />}
     {revision && <RevisionAcceso key={revision} expediente={expediente} documentoId={revision} alCerrar={() => setRevision(null)} alGuardar={() => { setRevision(null); alActualizar?.() }} />}
   </section>

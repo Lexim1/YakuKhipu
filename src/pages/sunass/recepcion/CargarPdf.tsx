@@ -3,7 +3,7 @@ import { IconoDocumento } from '../../../components/Iconos'
 import { MensajeError } from '../../../components/Mensajes'
 import { cargarPdf, consultarCatalogoRecepcion } from '../../../services/tramites'
 import { obtenerEstadoServidor } from '../../../services/sesion'
-import { hoyIso } from '../../../services/fechas'
+import { useHoy } from '../../../services/useHoy'
 
 /**
  * Carga de un PDF recibido por Mesa de Partes. El backend lo guarda en un bucket privado y un proceso
@@ -13,6 +13,9 @@ export function CargarPdf({ alCargar }: { alCargar: (titulo: string) => void }) 
   const [habilitada, setHabilitada] = useState<boolean | null>(null)
   const [empresas, setEmpresas] = useState<{ id: string; nombre: string; usuarios_activos?: number }[]>([])
   const [epsId, setEpsId] = useState('')
+  // La fecha sugerida sigue a «hoy» hasta que la persona la cambie (también pasada la medianoche).
+  const hoy = useHoy()
+  const [fechaEditada, setFechaEditada] = useState<string | null>(null)
   const [abierto, setAbierto] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -54,6 +57,7 @@ export function CargarPdf({ alCargar }: { alCargar: (titulo: string) => void }) 
     try {
       await cargarPdf(datos)
       formulario.reset()
+      setFechaEditada(null)
       setEpsId('')
       setAbierto(false)
       alCargar(String(datos.get('titulo')))
@@ -93,7 +97,7 @@ export function CargarPdf({ alCargar }: { alCargar: (titulo: string) => void }) 
         </label>
         <label className="campo">
           Fecha del documento
-          <input name="fecha_documento" type="date" required defaultValue={hoyIso()} max={hoyIso()} />
+          <input name="fecha_documento" type="date" required value={fechaEditada ?? hoy} max={hoy} onChange={(e) => setFechaEditada(e.target.value)} />
         </label>
         <label className="campo">
           EPS
