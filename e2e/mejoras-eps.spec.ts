@@ -102,3 +102,25 @@ test('la gotita no tapa el texto de la tarjeta en celular', async ({ page }) => 
     }
   }
 })
+
+test('los íconos no tapan los nombres de los contadores', async ({ page }) => {
+  await preparar(page, [crear(5)])
+  for (const escala of [1, 1.3, 1.6]) {
+    await page.goto('/eps/tramites')
+    await expect(page.locator('.resumen-bandeja .burbuja')).toHaveCount(3)
+    await page.evaluate((e) => document.documentElement.style.setProperty('--escala-texto', String(e)), escala)
+    for (const width of [320, 360, 390, 430, 768, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 800 })
+      const fallas = await page.locator('.resumen-bandeja > li').evaluateAll((tarjetas) => tarjetas.flatMap((tarjeta) => {
+        const icono = tarjeta.querySelector('.burbuja')!.getBoundingClientRect()
+        const nombre = tarjeta.querySelector('.texto-pequeno')!
+        const rango = document.createRange()
+        rango.selectNodeContents(nombre)
+        const tapado = [...rango.getClientRects()].some((r) =>
+          r.right > icono.left && r.left < icono.right && r.bottom > icono.top && r.top < icono.bottom)
+        return tapado || tarjeta.scrollWidth > tarjeta.clientWidth ? [nombre.textContent] : []
+      }))
+      expect(fallas, `ancho ${width}, letra ${escala}`).toEqual([])
+    }
+  }
+})

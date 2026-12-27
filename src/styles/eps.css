@@ -25,6 +25,24 @@
   outline-color: var(--color-peligro);
 }
 
+/* Contadores de «Mis trámites»: si el nombre y el ícono no caben en una línea, el ícono va arriba y no tapa el texto. */
+.eps .resumen-bandeja__tarjeta {
+  container-type: inline-size;
+}
+
+@container (max-width: 7.9rem) {
+  .eps .resumen-bandeja__tarjeta > .burbuja {
+    position: static;
+  }
+}
+
+/* En celular van de dos en dos; con la letra muy grande, uno debajo de otro. */
+@media (max-width: 700px) {
+  .eps .resumen-bandeja {
+    grid-template-columns: repeat(auto-fit, minmax(max(7.5rem, 40%), 1fr));
+  }
+}
+
 /* Franja destacada: tarea pendiente o respuesta presentada */
 .eps-franja {
   display: flex;
