@@ -682,6 +682,16 @@
   gap: 12px;
 }
 
+.ruta__guia {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radio);
+  background: var(--color-aviso-fondo);
+  color: var(--color-texto);
+  font-size: var(--texto-xs);
+  line-height: 1.45;
+}
+
 .ruta__antetitulo {
   font-size: var(--texto-xs);
   color: var(--color-aviso);

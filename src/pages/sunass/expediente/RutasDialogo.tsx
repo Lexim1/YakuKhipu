@@ -26,6 +26,10 @@ export function RutasDialogo({ procedimiento, abierto, alCerrar }: Props) {
   return (
     <Dialogo abierto={abierto} titulo={actual.titulo} alCerrar={cerrar} sinCabecera>
       <div className="ruta" aria-live="polite">
+        <p className="ruta__guia" role="note">
+          <strong>Guía del procedimiento.</strong> Muestra situaciones posibles; no muestra ni cambia el estado de este
+          expediente. Los días son de referencia: el plazo del caso sale del documento notificado.
+        </p>
         <p className="ruta__antetitulo">{actual.antetitulo}</p>
         <h2>{actual.titulo}</h2>
         {actual.subtitulo && <p className="texto-suave">{actual.subtitulo}</p>}
