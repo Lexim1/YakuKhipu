@@ -197,11 +197,13 @@ export function DetalleTramite() {
 
               <div className="columna">
                 <QueTeToca tramite={t} />
-                {t.documentos.length > 0 && (
-                  <section className="tarjeta eps-documentos" aria-labelledby="titulo-documentos">
-                    <TituloIcono id="titulo-documentos" emoji="📎" color="menta">
-                      Documentos del trámite
-                    </TituloIcono>
+                <section className="tarjeta eps-documentos" aria-labelledby="titulo-documentos">
+                  <TituloIcono id="titulo-documentos" emoji="📎" color="menta">
+                    Documentos del trámite
+                  </TituloIcono>
+                  {t.documentos.length === 0 ? (
+                    <p className="texto-pequeno texto-suave">Todavía no hay documentos en este trámite.</p>
+                  ) : (
                     <ul>
                       {t.documentos.map((d) => (
                         <li key={d.id}>
@@ -214,8 +216,8 @@ export function DetalleTramite() {
                         </li>
                       ))}
                     </ul>
-                  </section>
-                )}
+                  )}
+                </section>
               </div>
             </div>
 
