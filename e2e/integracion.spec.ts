@@ -57,7 +57,7 @@ test('OIDC, datos reales y recorrido PDF → expediente → analista → ciudada
   }, { timeout: 90_000, intervals: [1000, 2000, 3000] }).toBe('listo')
   await page.reload()
   const card = page.locator('article').filter({ hasText: ref })
-  await card.getByRole('button', { name: 'Vincular o registrar expediente' }).click()
+  await card.getByRole('button', { name: 'Incorporar documento' }).click()
   const dialog = page.getByRole('dialog', { name: 'Incorporar documento' })
   await dialog.getByRole('combobox', { name: 'Destino', exact: true }).selectOption('nuevo')
   await dialog.getByLabel('Fecha de ingreso según el cargo de Mesa de Partes').fill('2026-11-20')

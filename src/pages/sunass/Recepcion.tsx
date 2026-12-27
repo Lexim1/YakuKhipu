@@ -189,7 +189,7 @@ export function Recepcion() {
                       </button>
                       {listoParaIncorporar(doc) ? (
                         <button type="button" className="boton boton--primario" onClick={() => setIncorporando(doc)}>
-                          Vincular o registrar expediente
+                          Incorporar documento
                           <IconoFlecha tamano={16} />
                         </button>
                       ) : (
