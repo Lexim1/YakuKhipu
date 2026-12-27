@@ -35,15 +35,15 @@ for (const final of ['listo', 'fallido'] as const) {
     const pasos = documento.getByRole('list', { name: 'Estado del documento' }).getByRole('listitem')
     await expect(pasos.nth(0)).toHaveText('📥Recibido')
     await expect(pasos.nth(1)).toHaveText('🔎Leído por Yaku')
-    await expect(pasos.nth(2)).toHaveText('🔗Listo para vincular')
+    await expect(pasos.nth(2)).toHaveText('🔗Listo para incorporar')
     await expect(pasos.nth(0)).toHaveAttribute('data-estado', 'hecho')
     await expect(pasos.nth(1)).toHaveAttribute('data-estado', 'pendiente')
     await expect(pasos.nth(2)).toHaveAttribute('data-estado', 'pendiente')
     await expect(pasos.nth(0)).toHaveCSS('background-color', 'rgb(214, 245, 232)')
-    await expect(documento.getByRole('button', { name: 'Vincular o registrar expediente' })).toHaveCount(0)
+    await expect(documento.getByRole('button', { name: 'Incorporar documento' })).toHaveCount(0)
 
     // El formulario de otro documento debe conservarse durante la actualización de la bandeja.
-    await page.getByRole('article', { name: 'Otro PDF listo' }).getByRole('button', { name: 'Vincular o registrar expediente' }).click()
+    await page.getByRole('article', { name: 'Otro PDF listo' }).getByRole('button', { name: 'Incorporar documento' }).click()
     const dialogo = page.getByRole('dialog', { name: 'Incorporar documento', exact: true })
     await dialogo.getByRole('combobox', { name: 'Destino', exact: true }).selectOption('nuevo')
     await dialogo.locator('input[type="date"]').fill('2026-12-14')
@@ -74,7 +74,7 @@ for (const final of ['listo', 'fallido'] as const) {
     await expect(page.getByText(/No se pudo actualizar el estado del PDF/)).toHaveCount(0)
     await expect(dialogo.locator('input[type="date"]')).toHaveValue('2026-12-14')
     await dialogo.getByRole('button', { name: 'Cancelar', exact: true }).click()
-    if (final === 'listo') await expect(documento.getByRole('button', { name: 'Vincular o registrar expediente' })).toBeVisible()
+    if (final === 'listo') await expect(documento.getByRole('button', { name: 'Incorporar documento' })).toBeVisible()
     else await expect(documento.getByText('PDF de prueba ilegible', { exact: true })).toBeVisible()
     const total = consultas
     await page.clock.runFor(15_000)
