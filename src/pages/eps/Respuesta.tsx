@@ -15,7 +15,7 @@ import { useConsulta } from '../../services/useConsulta'
 import { useSesion } from '../../sesion/useSesion'
 import type { RespuestaInformada, SiguienteAccionEps, TramiteEps } from '../../types/eps'
 import { NOMBRE_PROCEDIMIENTO } from '../../types/tramite'
-import { casillasPlazo, resumenPlazo, textoFaltan, textoFechaLimite, tonoPlazo, valorPlazo } from './plazos'
+import { casillasPlazo, fechaSinCalcular, resumenPlazo, textoFaltan, textoFechaLimite, tonoPlazo, valorPlazo } from './plazos'
 import { hoyIso } from '../../services/fechas'
 import { ChipRespuesta, NavegacionEps } from './comun'
 
@@ -417,12 +417,12 @@ function PrepararRespuesta({ tramite, accion }: { tramite: TramiteEps; accion: S
                 accion.fecha_detalle,
                 accion.fecha_texto && accion.dias_restantes != null
                   ? `${accion.dias_restantes >= 0 ? 'vence' : 'venció'} el ${accion.fecha_texto}`
-                  : null,
+                  : fechaSinCalcular(accion.fecha_texto, accion.dias_restantes),
               ]
                 .filter(Boolean)
                 .join(' · ')}
             </p>
-            {fuentes && <Fuente>{fuentes}</Fuente>}
+            <Fuente>{fuentes || 'Fuente por validar'}</Fuente>
           </section>
 
           <section className="eps-presentar" aria-labelledby="titulo-presentar">
