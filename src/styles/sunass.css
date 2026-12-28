@@ -821,3 +821,26 @@
     align-items: stretch;
   }
 }
+
+/* Vista técnica de Administración TI */
+.admin-ti__rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--espacio-4);
+}
+
+.admin-ti__motivo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.admin-ti__campo {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-control);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font-size: var(--texto-md);
+}

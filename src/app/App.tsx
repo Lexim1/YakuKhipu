@@ -18,11 +18,19 @@ import { Dashboard } from '../pages/sunass/Dashboard'
 import { FichaEps } from '../pages/sunass/FichaEps'
 import { ActosDatos, EncargosDatos, ConfiguracionDatos } from '../pages/sunass/SeguimientoDatos'
 import { Reportes } from '../pages/sunass/Reportes'
+import { AdministracionTi } from '../pages/sunass/AdministracionTi'
+import { useSesion } from '../sesion/useSesion'
 import { MisTramites } from '../pages/eps/MisTramites'
 import { DetalleTramite } from '../pages/eps/DetalleTramite'
 import { Respuesta } from '../pages/eps/Respuesta'
 import { Decisiones } from '../pages/ciudadania/Decisiones'
 import { Decision } from '../pages/ciudadania/Decision'
+
+function InicioSunass() {
+  const { sesion } = useSesion()
+  const destino = sesion?.rol_id === 'administracion_ti' ? 'administracion-ti' : 'expedientes'
+  return <Navigate to={destino} replace />
+}
 
 export function App() {
   return (
@@ -46,18 +54,19 @@ export function App() {
                 </RequiereSesion>
               }
             >
-              <Route index element={<Navigate to="expedientes" replace />} />
-              <Route path="expedientes" element={<Expedientes />} />
-              <Route path="expedientes/:id" element={<Expediente />} />
-              <Route path="alertas" element={<Alertas />} />
-              <Route path="te-toca" element={<TeToca />} />
+              <Route index element={<InicioSunass />} />
+              <Route path="expedientes" element={<SoloPerfil ruta="expedientes"><Expedientes /></SoloPerfil>} />
+              <Route path="expedientes/:id" element={<SoloPerfil ruta="expedientes"><Expediente /></SoloPerfil>} />
+              <Route path="alertas" element={<SoloPerfil ruta="alertas"><Alertas /></SoloPerfil>} />
+              <Route path="te-toca" element={<SoloPerfil ruta="te-toca"><TeToca /></SoloPerfil>} />
               <Route path="dashboard" element={<SoloPerfil ruta="dashboard"><Dashboard /></SoloPerfil>} />
-              <Route path="ficha-eps" element={<FichaEps />} />
+              <Route path="ficha-eps" element={<SoloPerfil ruta="ficha-eps"><FichaEps /></SoloPerfil>} />
               <Route path="actos" element={<SoloPerfil ruta="actos"><ActosDatos /></SoloPerfil>} />
               <Route path="actos/:id" element={<SoloPerfil ruta="actos"><ActosDatos detalle /></SoloPerfil>} />
-              <Route path="encargos" element={<EncargosDatos />} />
+              <Route path="encargos" element={<SoloPerfil ruta="encargos"><EncargosDatos /></SoloPerfil>} />
               <Route path="reportes" element={<SoloPerfil ruta="reportes"><Reportes /></SoloPerfil>} />
               <Route path="configuracion" element={<SoloPerfil ruta="configuracion"><ConfiguracionDatos /></SoloPerfil>} />
+              <Route path="administracion-ti" element={<SoloPerfil ruta="administracion-ti"><AdministracionTi /></SoloPerfil>} />
               <Route path="recepcion" element={<SoloPerfil ruta="recepcion"><Recepcion /></SoloPerfil>} />
             </Route>
 

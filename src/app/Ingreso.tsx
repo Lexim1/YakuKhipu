@@ -6,7 +6,7 @@ import { Accesibilidad } from '../components/PanelAccesibilidad'
 import { usarEjemplos } from '../services/api'
 import { URL_INGRESO_INSTITUCIONAL, entrarConEjemplo } from '../services/sesion'
 import { useSesion } from '../sesion/useSesion'
-import { INICIO_PERFIL, type Sesion } from '../types/sesion'
+import { inicioSesion, type Sesion } from '../types/sesion'
 import { Gotita } from '../components/Gotita'
 import '../styles/entrada.css'
 
@@ -20,7 +20,7 @@ const VISTAS = [
 function destino(sesion: Sesion, volver: string | null) {
   const propia = `/${sesion.perfil}/`
   if (volver && volver.startsWith(propia) && !volver.startsWith('//')) return volver
-  return INICIO_PERFIL[sesion.perfil]
+  return inicioSesion(sesion)
 }
 
 // Al volver de Keycloak con «acceso=fallido» la sesión del proveedor ya quedó abierta, así que un segundo
