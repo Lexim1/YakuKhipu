@@ -13,7 +13,7 @@ export interface Sesion {
   eps: string | null
   /** true mientras la sesión sea de demostración. */
   simulado: boolean
-  /** Rol de la cuenta (analista_srt, coordinacion_dre, jefatura_dre o eps). Lo asigna el backend. */
+  /** Rol de la cuenta (analista_srt, coordinacion_dre, jefatura_dre, administracion_ti o eps). Lo asigna el backend. */
   rol_id?: string
   /** Permisos que el backend lee de seguridad.rol_permiso. El backend los vuelve a exigir en cada petición. */
   permisos?: string[]
@@ -23,4 +23,10 @@ export interface Sesion {
 export const INICIO_PERFIL: Record<PerfilSesion, string> = {
   sunass: '/sunass/te-toca',
   eps: '/eps/tramites',
+}
+
+/** Pantalla inicial según perfil y rol (Administrador TI entra directo a su vista técnica). */
+export function inicioSesion(sesion: Sesion): string {
+  if (sesion.rol_id === 'administracion_ti') return '/sunass/administracion-ti'
+  return INICIO_PERFIL[sesion.perfil]
 }

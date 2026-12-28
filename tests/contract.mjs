@@ -106,7 +106,25 @@ try {
 
   mock('GET', '/api/conflicto', { detail: 'El expediente fue actualizado por otra persona.' }, 409)
   await assert.rejects(api.pedirJson('/api/conflicto'), /actualizado por otra persona/)
-  console.log(`Contratos verificados: sesión, 204, ficha pública incompleta, datos ausentes, finanzas, recepción y conflictos. ${requests.length} peticiones simuladas; 0 llamadas de IA.`)
+
+  const { rolSunass } = await server.ssrLoadModule('/src/sesion/roles.ts')
+  const { inicioSesion } = await server.ssrLoadModule('/src/types/sesion.ts')
+  const { menuSunass, rutaPermitida } = await server.ssrLoadModule('/src/app/menus.tsx')
+  const sesionTi = {
+    usuario_id: 'qa-ti', nombre: 'Admin TI', perfil: 'sunass', eps_id: null, eps: null,
+    simulado: false, rol_id: 'administracion_ti', permisos: ['operacion_ti.consultar', 'usuarios.gestionar'],
+  }
+  assert.equal(rolSunass(sesionTi), 'administracion_ti')
+  assert.equal(inicioSesion(sesionTi), '/sunass/administracion-ti')
+  const enlacesTi = menuSunass(sesionTi).flatMap(g => g.enlaces.map(e => e.ruta))
+  assert.deepEqual(enlacesTi, ['/sunass/administracion-ti'])
+  assert.equal(rutaPermitida(sesionTi, 'expedientes'), false)
+  assert.equal(rutaPermitida(sesionTi, 'administracion-ti'), true)
+  const adminTi = await server.ssrLoadModule('/src/services/adminTi.ts')
+  mock('GET', '/api/admin-ti/estado', { entorno: 'qa', base_de_datos: 'ok' })
+  assert.equal((await adminTi.consultarEstadoTi()).base_de_datos, 'ok')
+
+  console.log(`Contratos verificados: sesión, 204, ficha pública incompleta, datos ausentes, finanzas, recepción, Administrador TI y conflictos. ${requests.length} peticiones simuladas; 0 llamadas de IA.`)
 } finally {
   await server.close()
 }

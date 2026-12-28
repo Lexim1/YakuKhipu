@@ -4,7 +4,7 @@
 import { usarEjemplos } from '../services/api'
 import type { Sesion } from '../types/sesion'
 
-export type RolSunass = 'analista_srt' | 'coordinacion_dre' | 'jefatura_dre' | 'sin_rol'
+export type RolSunass = 'analista_srt' | 'coordinacion_dre' | 'jefatura_dre' | 'administracion_ti' | 'sin_rol'
 
 export const ROLES_SUNASS: Record<RolSunass, { cargo: string; ambito: string; descripcion: string }> = {
   analista_srt: {
@@ -24,6 +24,12 @@ export const ROLES_SUNASS: Record<RolSunass, { cargo: string; ambito: string; de
     descripcion:
       'Supervisa plazos, riesgos, trazabilidad y permisos. Los actos externos se registran con documento de sustento.',
   },
+  administracion_ti: {
+    cargo: 'Administrador TI',
+    ambito: 'Operación técnica · sin expedientes',
+    descripcion:
+      'Supervisa salud del portal, cola PDF/OCR, sesiones y estado de cuentas. No accede a expedientes, PDFs ni propuestas IA.',
+  },
   sin_rol: {
     cargo: 'Perfil por confirmar',
     ambito: 'Sin vistas habilitadas',
@@ -31,7 +37,7 @@ export const ROLES_SUNASS: Record<RolSunass, { cargo: string; ambito: string; de
   },
 }
 
-const ROLES_RECONOCIDOS: RolSunass[] = ['analista_srt', 'coordinacion_dre', 'jefatura_dre']
+const ROLES_RECONOCIDOS: RolSunass[] = ['analista_srt', 'coordinacion_dre', 'jefatura_dre', 'administracion_ti']
 
 /**
  * Rol SUNASS de la sesión. Un rol que no se reconoce recibe el perfil mínimo («sin_rol»), sin vistas;
