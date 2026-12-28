@@ -83,7 +83,7 @@ const GRUPOS_SUNASS: { titulo: string; enlaces: EnlaceSunass[] }[] = [
       { ruta: '/sunass/configuracion', texto: 'Configuración', icono: <IconoEngranaje />, permiso: 'configuracion.consultar', roles: ['jefatura_dre'] },
       {
         ruta: '/sunass/administracion-ti',
-        texto: 'Administración TI',
+        texto: 'Administración TI (OTI)',
         icono: <IconoEngranaje />,
         permiso: 'operacion_ti.consultar',
         roles: ['administracion_ti'],
