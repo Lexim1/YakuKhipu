@@ -25,10 +25,10 @@ export const ROLES_SUNASS: Record<RolSunass, { cargo: string; ambito: string; de
       'Supervisa plazos, riesgos, trazabilidad y permisos. Los actos externos se registran con documento de sustento.',
   },
   administracion_ti: {
-    cargo: 'Administrador TI',
+    cargo: 'Administración TI (OTI)',
     ambito: 'Operación técnica · sin expedientes',
     descripcion:
-      'Supervisa salud del portal, cola PDF/OCR, sesiones y estado de cuentas. No accede a expedientes, PDFs ni propuestas IA.',
+      'Supervisa salud del portal, cola PDF/OCR, sesiones, altas EPS y bitácora técnica. No accede a expedientes, PDFs ni propuestas IA.',
   },
   sin_rol: {
     cargo: 'Perfil por confirmar',

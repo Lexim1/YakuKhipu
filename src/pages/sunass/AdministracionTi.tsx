@@ -1,9 +1,12 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Chip } from '../../components/Chip'
 import { Contenido, SinResultados } from '../../components/Mensajes'
 import {
   actualizarUsuarioTi,
+  altaUsuarioEpsTi,
+  consultarAuditoriaTi,
   consultarColaPdfTi,
+  consultarEpsTi,
   consultarEstadoTi,
   consultarSesionesTi,
   consultarUsuariosTi,
@@ -16,20 +19,22 @@ import {
 } from '../../services/adminTi'
 import { useConsulta } from '../../services/useConsulta'
 
-const ROLES_SUNASS_EDITABLES = [
+const ROLES_OPERATIVOS_EDITABLES = [
   { id: 'analista_srt', etiqueta: 'Analista SRT' },
   { id: 'coordinacion_dre', etiqueta: 'Coordinación DRE' },
-  { id: 'jefatura_dre', etiqueta: 'Jefatura DRE' },
-  { id: 'administracion_ti', etiqueta: 'Administrador TI' },
 ]
+
+const ROLES_PRIVILEGIADOS = new Set(['jefatura_dre', 'administracion_ti'])
 
 const ETIQUETA_ROL: Record<string, string> = {
   analista_srt: 'Analista SRT',
   coordinacion_dre: 'Coordinación DRE',
   jefatura_dre: 'Jefatura DRE',
-  administracion_ti: 'Administrador TI',
+  administracion_ti: 'Administración TI (OTI)',
   eps: 'Responsable de EPS',
 }
+
+const TAMANO_PAGINA = 20
 
 function formatoBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
@@ -48,18 +53,83 @@ function formatoFechaHora(iso: string | null): string {
   })
 }
 
+function Paginador({
+  page,
+  total,
+  pageSize,
+  onChange,
+}: {
+  page: number
+  total: number
+  pageSize: number
+  onChange: (nueva: number) => void
+}) {
+  const totalPaginas = Math.max(1, Math.ceil(total / pageSize))
+  if (total <= pageSize) return null
+  return (
+    <div className="admin-ti__paginacion">
+      <button
+        type="button"
+        className="boton boton--secundario"
+        disabled={page <= 1}
+        onClick={() => onChange(page - 1)}
+      >
+        Anterior
+      </button>
+      <span className="nota">
+        Página {page} de {totalPaginas} ({total} registros)
+      </span>
+      <button
+        type="button"
+        className="boton boton--secundario"
+        disabled={page >= totalPaginas}
+        onClick={() => onChange(page + 1)}
+      >
+        Siguiente
+      </button>
+    </div>
+  )
+}
+
 export function AdministracionTi() {
-  const [pestana, setPestana] = useState<'resumen' | 'cola' | 'usuarios' | 'sesiones'>('resumen')
+  const [pestana, setPestana] = useState<'resumen' | 'cola' | 'usuarios' | 'sesiones' | 'auditoria'>('resumen')
   const [version, setVersion] = useState(0)
+  const [paginaCola, setPaginaCola] = useState(1)
+  const [paginaUsuarios, setPaginaUsuarios] = useState(1)
+  const [paginaSesiones, setPaginaSesiones] = useState(1)
+  const [paginaAuditoria, setPaginaAuditoria] = useState(1)
+
   const [motivo, setMotivo] = useState('')
+  const [confirmarCache, setConfirmarCache] = useState(false)
   const [aviso, setAviso] = useState<string | null>(null)
   const [errorAccion, setErrorAccion] = useState<string | null>(null)
   const [ocupado, setOcupado] = useState(false)
 
+  // Formulario de alta de cuenta EPS (sin adjuntos ni aprobación en portal, según alta_eps_keycloak_qa.md)
+  const [epsUsername, setEpsUsername] = useState('')
+  const [epsCorreo, setEpsCorreo] = useState('')
+  const [epsNombres, setEpsNombres] = useState('')
+  const [epsApellidos, setEpsApellidos] = useState('')
+  const [epsId, setEpsId] = useState('')
+
   const [estadoRes, reintentarEstado] = useConsulta((s) => consultarEstadoTi(s), [version])
-  const [colaRes, reintentarCola] = useConsulta((s) => consultarColaPdfTi(s), [version, pestana === 'cola'])
-  const [usuariosRes, reintentarUsuarios] = useConsulta((s) => consultarUsuariosTi(s), [version, pestana === 'usuarios'])
-  const [sesionesRes, reintentarSesiones] = useConsulta((s) => consultarSesionesTi(s), [version, pestana === 'sesiones'])
+  const [colaRes, reintentarCola] = useConsulta(
+    (s) => consultarColaPdfTi(paginaCola, TAMANO_PAGINA, s),
+    [version, paginaCola, pestana === 'cola'],
+  )
+  const [usuariosRes, reintentarUsuarios] = useConsulta(
+    (s) => consultarUsuariosTi(paginaUsuarios, TAMANO_PAGINA, s),
+    [version, paginaUsuarios, pestana === 'usuarios'],
+  )
+  const [epsRes] = useConsulta((s) => consultarEpsTi(s), [version, pestana === 'usuarios'])
+  const [sesionesRes, reintentarSesiones] = useConsulta(
+    (s) => consultarSesionesTi(paginaSesiones, TAMANO_PAGINA, s),
+    [version, paginaSesiones, pestana === 'sesiones'],
+  )
+  const [auditoriaRes, reintentarAuditoria] = useConsulta(
+    (s) => consultarAuditoriaTi(paginaAuditoria, TAMANO_PAGINA, s),
+    [version, paginaAuditoria, pestana === 'auditoria'],
+  )
 
   const recargarTodo = () => setVersion((v) => v + 1)
 
@@ -71,6 +141,7 @@ export function AdministracionTi() {
       const texto = await fn()
       setAviso(texto)
       setMotivo('')
+      setConfirmarCache(false)
       recargarTodo()
     } catch (error) {
       setErrorAccion(error instanceof Error ? error.message : 'No se pudo completar la operación técnica.')
@@ -92,15 +163,43 @@ export function AdministracionTi() {
     const texto = exigirMotivo()
     if (!texto) return
     void ejecutarAccion(async () => {
-      await reencolarPdfTi(trabajo.recepcion_id, texto)
-      return `Trabajo ${trabajo.recepcion_id} reencolado a estado pendiente.`
+      const r = await reencolarPdfTi(trabajo.recepcion_id, texto)
+      return `Trabajo ${r.recepcion_id} reencolado (ciclo ${r.reencolados}/${trabajo.max_reencolados}, intentos reiniciados a ${r.intentos}, acumulados ${r.intentos_totales}).`
     })
   }
 
   function manejarLimpiarCache() {
+    const texto = exigirMotivo()
+    if (!texto) return
+    if (!confirmarCache) {
+      setErrorAccion('Marca la casilla de confirmación antes de limpiar el caché técnico.')
+      return
+    }
     void ejecutarAccion(async () => {
-      const r = await limpiarCacheTi()
-      return `Caché técnico limpiado (${r.eliminadas} registros eliminados).`
+      const r = await limpiarCacheTi(texto, true)
+      return `Caché técnico limpiado con auditoría (${r.eliminadas} registros eliminados).`
+    })
+  }
+
+  function manejarAltaEps(evento: FormEvent) {
+    evento.preventDefault()
+    if (!epsId) {
+      setErrorAccion('Selecciona la EPS a la que pertenece la cuenta.')
+      return
+    }
+    void ejecutarAccion(async () => {
+      const r = await altaUsuarioEpsTi({
+        nombre_usuario: epsUsername.trim(),
+        correo: epsCorreo.trim(),
+        nombres: epsNombres.trim(),
+        apellidos: epsApellidos.trim(),
+        eps_id: epsId,
+      })
+      setEpsUsername('')
+      setEpsCorreo('')
+      setEpsNombres('')
+      setEpsApellidos('')
+      return `Cuenta EPS «${r.id}» (${r.eps}) preparada en estado pendiente de habilitación. Identidad OIDC vinculada.`
     })
   }
 
@@ -133,14 +232,16 @@ export function AdministracionTi() {
     })
   }
 
+  const empresas = epsRes.estado === 'listo' ? epsRes.datos.items : []
+
   return (
     <div className="pagina">
       <div className="expediente__cabecera">
         <div>
-          <h1>Administración TI</h1>
+          <h1>Administración TI (OTI)</h1>
           <p className="nota">
-            Operación técnica del portal: salud del servicio, cola PDF/OCR, sesiones activas y estado de cuentas. Este
-            perfil no tiene acceso a expedientes, documentos PDF ni aprobación de propuestas de IA.
+            Operación técnica del portal: salud del servicio, cola PDF/OCR, altas y estado de cuentas, sesiones activas
+            y bitácora técnica. Este perfil no accede a expedientes, documentos PDF ni propuestas de IA.
           </p>
         </div>
         <button type="button" className="boton boton--secundario" onClick={recargarTodo} disabled={ocupado}>
@@ -159,45 +260,28 @@ export function AdministracionTi() {
         </div>
       )}
 
-      <div className="pastillas" role="group" aria-label="Secciones de Administración TI">
-        <button
-          type="button"
-          aria-pressed={pestana === 'resumen'}
-          className="pastilla"
-          onClick={() => setPestana('resumen')}
-        >
+      <div className="pastillas" role="group" aria-label="Secciones de Administración TI (OTI)">
+        <button type="button" aria-pressed={pestana === 'resumen'} className="pastilla" onClick={() => setPestana('resumen')}>
           Salud del sistema
         </button>
-        <button
-          type="button"
-          aria-pressed={pestana === 'cola'}
-          className="pastilla"
-          onClick={() => setPestana('cola')}
-        >
+        <button type="button" aria-pressed={pestana === 'cola'} className="pastilla" onClick={() => setPestana('cola')}>
           Cola PDF / OCR
         </button>
-        <button
-          type="button"
-          aria-pressed={pestana === 'usuarios'}
-          className="pastilla"
-          onClick={() => setPestana('usuarios')}
-        >
-          Cuentas del portal
+        <button type="button" aria-pressed={pestana === 'usuarios'} className="pastilla" onClick={() => setPestana('usuarios')}>
+          Cuentas y alta EPS
         </button>
-        <button
-          type="button"
-          aria-pressed={pestana === 'sesiones'}
-          className="pastilla"
-          onClick={() => setPestana('sesiones')}
-        >
+        <button type="button" aria-pressed={pestana === 'sesiones'} className="pastilla" onClick={() => setPestana('sesiones')}>
           Sesiones activas
+        </button>
+        <button type="button" aria-pressed={pestana === 'auditoria'} className="pastilla" onClick={() => setPestana('auditoria')}>
+          Auditoría TI
         </button>
       </div>
 
-      {pestana !== 'resumen' && (
+      {pestana !== 'auditoria' && (
         <section className="tarjeta admin-ti__motivo">
           <label htmlFor="motivo-ti">
-            <strong>Motivo de auditoría para acciones técnicas</strong>
+            <strong>Motivo de auditoría para acciones técnicas y cambios de cuenta</strong>
           </label>
           <input
             id="motivo-ti"
@@ -205,11 +289,12 @@ export function AdministracionTi() {
             className="admin-ti__campo"
             value={motivo}
             onChange={(e) => setMotivo(e.target.value)}
-            placeholder="Ej. Incidencia #142: reencolar PDF tras corte del worker o desactivar cuenta por baja"
+            placeholder="Ej. Incidencia #142: reencolar PDF tras recuperación del worker o baja temporal de cuenta"
             maxLength={300}
           />
           <p className="nota">
-            Toda acción de cuenta, revocación o reencolado queda registrada en la bitácora de auditoría del sistema.
+            Toda operación de mantenimiento, cambio de cuenta o revocación queda registrada en la bitácora append-only de
+            OTI.
           </p>
         </section>
       )}
@@ -226,12 +311,18 @@ export function AdministracionTi() {
                   </p>
                   <p>
                     Base de datos:{' '}
-                    <Chip tono="ok">{d.base_de_datos === 'ok' ? 'Operativa' : d.base_de_datos}</Chip>
+                    <Chip tono="ok">{d.base_de_datos === 'ok' ? 'Disponible' : d.base_de_datos}</Chip>
                   </p>
                   <p>
                     OIDC (Keycloak):{' '}
                     <Chip tono={d.oidc_configurado ? 'ok' : 'aviso'}>
                       {d.oidc_configurado ? 'Configurado' : 'Sin configurar'}
+                    </Chip>
+                  </p>
+                  <p>
+                    Altas automáticas Keycloak:{' '}
+                    <Chip tono={d.altas_keycloak_configurado ? 'ok' : 'neutro'}>
+                      {d.altas_keycloak_configurado ? 'Configurado' : 'Pendiente de cliente técnico'}
                     </Chip>
                   </p>
                   <p>
@@ -259,9 +350,7 @@ export function AdministracionTi() {
                   </p>
                   <p>
                     Fallidos:{' '}
-                    <Chip tono={d.cola_pdf.fallido > 0 ? 'peligro' : 'ok'}>
-                      {d.cola_pdf.fallido} fallidos
-                    </Chip>
+                    <Chip tono={d.cola_pdf.fallido > 0 ? 'peligro' : 'ok'}>{d.cola_pdf.fallido} fallidos</Chip>
                   </p>
                 </section>
 
@@ -295,11 +384,19 @@ export function AdministracionTi() {
                   <p>
                     Entradas en caché de respuestas: <strong>{d.cache_respuestas_total}</strong>
                   </p>
+                  <label className="admin-ti__check">
+                    <input
+                      type="checkbox"
+                      checked={confirmarCache}
+                      onChange={(e) => setConfirmarCache(e.target.checked)}
+                    />
+                    <span>Confirmo limpiar el caché técnico con el motivo indicado arriba</span>
+                  </label>
                   <button
                     type="button"
                     className="boton boton--secundario"
                     onClick={manejarLimpiarCache}
-                    disabled={ocupado || d.cache_respuestas_total === 0}
+                    disabled={ocupado || d.cache_respuestas_total === 0 || !confirmarCache}
                   >
                     Limpiar caché técnico
                   </button>
@@ -315,61 +412,72 @@ export function AdministracionTi() {
         <Contenido resultado={colaRes} reintentar={reintentarCola} textoCarga="Consultando cola de PDFs…">
           {(d) =>
             d.items.length ? (
-              <div className="tabla-expedientes">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>ID de recepción</th>
-                      <th>Estado</th>
-                      <th>Intentos</th>
-                      <th>Tamaño</th>
-                      <th>Creado</th>
-                      <th>Error técnico</th>
-                      <th>Acción</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {d.items.map((trabajo) => (
-                      <tr key={trabajo.recepcion_id}>
-                        <td>
-                          <strong>{trabajo.recepcion_id}</strong>
-                        </td>
-                        <td>
-                          <Chip
-                            tono={
-                              trabajo.estado === 'listo'
-                                ? 'ok'
-                                : trabajo.estado === 'fallido'
-                                  ? 'peligro'
-                                  : 'aviso'
-                            }
-                          >
-                            {trabajo.estado}
-                          </Chip>
-                        </td>
-                        <td>{trabajo.intentos}</td>
-                        <td>{formatoBytes(trabajo.bytes)}</td>
-                        <td>{formatoFechaHora(trabajo.creado)}</td>
-                        <td>{trabajo.error ?? '—'}</td>
-                        <td>
-                          {trabajo.estado === 'fallido' ? (
-                            <button
-                              type="button"
-                              className="boton boton--secundario"
-                              onClick={() => manejarReencolar(trabajo)}
-                              disabled={ocupado}
-                            >
-                              Reencolar
-                            </button>
-                          ) : (
-                            <span className="nota">Sin acción</span>
-                          )}
-                        </td>
+              <>
+                <div className="tabla-expedientes">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>ID de recepción</th>
+                        <th>Estado</th>
+                        <th>Ciclo / Acum.</th>
+                        <th>Reencolados</th>
+                        <th>Tamaño</th>
+                        <th>Creado</th>
+                        <th>Error técnico</th>
+                        <th>Acción</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {d.items.map((trabajo) => (
+                        <tr key={trabajo.recepcion_id}>
+                          <td>
+                            <strong>{trabajo.recepcion_id}</strong>
+                          </td>
+                          <td>
+                            <Chip
+                              tono={
+                                trabajo.estado === 'listo'
+                                  ? 'ok'
+                                  : trabajo.estado === 'fallido'
+                                    ? 'peligro'
+                                    : 'aviso'
+                              }
+                            >
+                              {trabajo.estado}
+                            </Chip>
+                          </td>
+                          <td>
+                            {trabajo.intentos} / {trabajo.intentos_totales}
+                          </td>
+                          <td>
+                            {trabajo.reencolados} / {trabajo.max_reencolados}
+                          </td>
+                          <td>{formatoBytes(trabajo.bytes)}</td>
+                          <td>{formatoFechaHora(trabajo.creado)}</td>
+                          <td>{trabajo.error ?? '—'}</td>
+                          <td>
+                            {trabajo.estado === 'fallido' && trabajo.reencolados < trabajo.max_reencolados ? (
+                              <button
+                                type="button"
+                                className="boton boton--secundario"
+                                onClick={() => manejarReencolar(trabajo)}
+                                disabled={ocupado}
+                              >
+                                Reencolar ciclo
+                              </button>
+                            ) : (
+                              <span className="nota">
+                                {trabajo.reencolados >= trabajo.max_reencolados ? 'Límite alcanzado' : 'Sin acción'}
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <Paginador page={d.page} total={d.total} pageSize={d.page_size} onChange={setPaginaCola} />
+              </>
             ) : (
               <SinResultados titulo="No hay trabajos en la cola PDF/OCR" />
             )
@@ -378,133 +486,295 @@ export function AdministracionTi() {
       )}
 
       {pestana === 'usuarios' && (
-        <Contenido resultado={usuariosRes} reintentar={reintentarUsuarios} textoCarga="Consultando cuentas del portal…">
-          {(d) =>
-            d.items.length ? (
-              <div className="tabla-expedientes">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Cuenta</th>
-                      <th>Perfil / EPS</th>
-                      <th>Rol operativo</th>
-                      <th>OIDC</th>
-                      <th>Sesiones</th>
-                      <th>Estado</th>
-                      <th>Acción</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {d.items.map((u) => (
-                      <tr key={u.id}>
-                        <td>
-                          <strong>{u.nombre_visible}</strong>
-                          <span className="celda__detalle">{u.id}</span>
-                        </td>
-                        <td>{u.perfil === 'eps' ? u.eps ?? u.eps_id ?? 'EPS' : 'SUNASS'}</td>
-                        <td>
-                          {u.perfil === 'sunass' && !u.es_propia ? (
-                            <select
-                              aria-label={`Rol de ${u.nombre_visible}`}
-                              value={u.rol_id}
-                              onChange={(e) => manejarCambioRol(u, e.target.value)}
-                              disabled={ocupado}
-                            >
-                              {ROLES_SUNASS_EDITABLES.map((r) => (
-                                <option key={r.id} value={r.id}>
-                                  {r.etiqueta}
-                                </option>
-                              ))}
-                            </select>
-                          ) : (
-                            <span>{ETIQUETA_ROL[u.rol_id] ?? u.rol_id}</span>
-                          )}
-                        </td>
-                        <td>
-                          <Chip tono={u.tiene_oidc ? 'ok' : 'neutro'}>
-                            {u.tiene_oidc ? 'Vinculada' : 'Sin vínculo'}
-                          </Chip>
-                        </td>
-                        <td>{u.sesiones_activas}</td>
-                        <td>
-                          <Chip tono={u.activo ? 'ok' : 'peligro'}>
-                            {u.activo ? 'Activa' : 'Inactiva'}
-                          </Chip>
-                        </td>
-                        <td>
-                          {u.es_propia ? (
-                            <span className="nota">Tu cuenta actual</span>
-                          ) : (
-                            <button
-                              type="button"
-                              className="boton boton--secundario"
-                              onClick={() => manejarToggleActivo(u)}
-                              disabled={ocupado}
-                            >
-                              {u.activo ? 'Desactivar' : 'Activar'}
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+        <>
+          <section className="tarjeta">
+            <h2>Registrar cuenta EPS (con vínculo Keycloak QA)</h2>
+            <p className="nota">
+              Jefatura SUNASS archiva la autorización fuera del portal. OTI registra la cuenta pendiente (perfil y rol
+              EPS fijados en el servidor) y prepara la identidad deshabilitada en Keycloak QA. Si Keycloak falla, repetir
+              el envío reutiliza el mismo alta sin duplicar cuentas.
+            </p>
+            <form className="admin-ti__form" onSubmit={manejarAltaEps}>
+              <div>
+                <label htmlFor="eps-username">Nombre de usuario (3–64, minúsculas)</label>
+                <input
+                  id="eps-username"
+                  type="text"
+                  className="admin-ti__campo"
+                  value={epsUsername}
+                  onChange={(e) => setEpsUsername(e.target.value)}
+                  pattern="^[a-z0-9][a-z0-9._-]{2,63}$"
+                  placeholder="ej. eps.emapa.01"
+                  required
+                />
               </div>
-            ) : (
-              <SinResultados titulo="No hay cuentas registradas" />
-            )
-          }
-        </Contenido>
+              <div>
+                <label htmlFor="eps-correo">Correo institucional</label>
+                <input
+                  id="eps-correo"
+                  type="email"
+                  className="admin-ti__campo"
+                  value={epsCorreo}
+                  onChange={(e) => setEpsCorreo(e.target.value)}
+                  placeholder="responsable@eps.gob.pe"
+                  required
+                />
+              </div>
+              <div>
+                <label htmlFor="eps-nombres">Nombres</label>
+                <input
+                  id="eps-nombres"
+                  type="text"
+                  className="admin-ti__campo"
+                  value={epsNombres}
+                  onChange={(e) => setEpsNombres(e.target.value)}
+                  required
+                />
+              </div>
+              <div>
+                <label htmlFor="eps-apellidos">Apellidos</label>
+                <input
+                  id="eps-apellidos"
+                  type="text"
+                  className="admin-ti__campo"
+                  value={epsApellidos}
+                  onChange={(e) => setEpsApellidos(e.target.value)}
+                  required
+                />
+              </div>
+              <div>
+                <label htmlFor="eps-select">Empresa prestadora (EPS)</label>
+                <select
+                  id="eps-select"
+                  className="admin-ti__campo"
+                  value={epsId}
+                  onChange={(e) => setEpsId(e.target.value)}
+                  required
+                >
+                  <option value="">Selecciona una EPS…</option>
+                  {empresas.map((e) => (
+                    <option key={e.id} value={e.id}>
+                      {e.nombre}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <button type="submit" className="boton boton--primario" disabled={ocupado}>
+                  Registrar y preparar identidad
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <Contenido resultado={usuariosRes} reintentar={reintentarUsuarios} textoCarga="Consultando cuentas del portal…">
+            {(d) =>
+              d.items.length ? (
+                <>
+                  <div className="tabla-expedientes">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Cuenta</th>
+                          <th>Perfil / EPS</th>
+                          <th>Rol operativo</th>
+                          <th>OIDC</th>
+                          <th>Sesiones</th>
+                          <th>Estado</th>
+                          <th>Acción</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {d.items.map((u) => {
+                          const esPrivilegiado = ROLES_PRIVILEGIADOS.has(u.rol_id)
+                          return (
+                            <tr key={u.id}>
+                              <td>
+                                <strong>{u.nombre_visible}</strong>
+                                <span className="celda__detalle">
+                                  {u.id}
+                                  {u.correo ? ` · ${u.correo}` : ''}
+                                </span>
+                              </td>
+                              <td>{u.perfil === 'eps' ? u.eps ?? u.eps_id ?? 'EPS' : 'SUNASS'}</td>
+                              <td>
+                                {u.perfil === 'sunass' && !u.es_propia && !esPrivilegiado ? (
+                                  <select
+                                    aria-label={`Rol de ${u.nombre_visible}`}
+                                    value={u.rol_id}
+                                    onChange={(e) => manejarCambioRol(u, e.target.value)}
+                                    disabled={ocupado}
+                                  >
+                                    {ROLES_OPERATIVOS_EDITABLES.map((r) => (
+                                      <option key={r.id} value={r.id}>
+                                        {r.etiqueta}
+                                      </option>
+                                    ))}
+                                  </select>
+                                ) : (
+                                  <span>
+                                    {ETIQUETA_ROL[u.rol_id] ?? u.rol_id}
+                                    {esPrivilegiado && !u.es_propia && (
+                                      <span className="celda__detalle">Rol protegido</span>
+                                    )}
+                                  </span>
+                                )}
+                              </td>
+                              <td>
+                                <Chip tono={u.tiene_oidc ? 'ok' : 'aviso'}>
+                                  {u.tiene_oidc ? 'Vinculada' : 'Pendiente vínculo'}
+                                </Chip>
+                              </td>
+                              <td>{u.sesiones_activas}</td>
+                              <td>
+                                <Chip tono={u.activo ? 'ok' : 'peligro'}>
+                                  {u.activo ? 'Activa' : 'Inactiva'}
+                                </Chip>
+                              </td>
+                              <td>
+                                {u.es_propia ? (
+                                  <span className="nota">Tu cuenta actual</span>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    className="boton boton--secundario"
+                                    onClick={() => manejarToggleActivo(u)}
+                                    disabled={ocupado || (!u.activo && !u.tiene_oidc)}
+                                    title={
+                                      !u.activo && !u.tiene_oidc
+                                        ? 'Completa primero el vínculo OIDC antes de activar la cuenta'
+                                        : undefined
+                                    }
+                                  >
+                                    {u.activo ? 'Desactivar' : 'Activar'}
+                                  </button>
+                                )}
+                              </td>
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                  <Paginador page={d.page} total={d.total} pageSize={d.page_size} onChange={setPaginaUsuarios} />
+                </>
+              ) : (
+                <SinResultados titulo="No hay cuentas registradas" />
+              )
+            }
+          </Contenido>
+        </>
       )}
 
       {pestana === 'sesiones' && (
         <Contenido resultado={sesionesRes} reintentar={reintentarSesiones} textoCarga="Consultando sesiones activas…">
           {(d) =>
             d.items.length ? (
-              <div className="tabla-expedientes">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Cuenta</th>
-                      <th>Rol</th>
-                      <th>Origen</th>
-                      <th>Creada</th>
-                      <th>Vence</th>
-                      <th>Acción</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {d.items.map((s) => (
-                      <tr key={s.id}>
-                        <td>
-                          <strong>{s.nombre_visible}</strong>
-                          <span className="celda__detalle">{s.usuario_id}</span>
-                        </td>
-                        <td>{s.rol_id ? (ETIQUETA_ROL[s.rol_id] ?? s.rol_id) : '—'}</td>
-                        <td>
-                          <Chip tono={s.oidc ? 'ok' : 'neutro'}>
-                            {s.oidc ? 'Keycloak OIDC' : 'Sesión local'}
-                          </Chip>
-                        </td>
-                        <td>{formatoFechaHora(s.creada)}</td>
-                        <td>{formatoFechaHora(s.vence)}</td>
-                        <td>
-                          <button
-                            type="button"
-                            className="boton boton--secundario"
-                            onClick={() => manejarRevocarSesion(s)}
-                            disabled={ocupado}
-                          >
-                            Revocar sesión
-                          </button>
-                        </td>
+              <>
+                <div className="tabla-expedientes">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Cuenta</th>
+                        <th>Rol</th>
+                        <th>Origen</th>
+                        <th>Creada</th>
+                        <th>Vence</th>
+                        <th>Acción</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {d.items.map((s) => (
+                        <tr key={s.id}>
+                          <td>
+                            <strong>{s.nombre_visible}</strong>
+                            <span className="celda__detalle">{s.usuario_id}</span>
+                          </td>
+                          <td>{s.rol_id ? (ETIQUETA_ROL[s.rol_id] ?? s.rol_id) : '—'}</td>
+                          <td>
+                            <Chip tono={s.oidc ? 'ok' : 'neutro'}>
+                              {s.oidc ? 'Keycloak OIDC' : 'Sesión local'}
+                            </Chip>
+                          </td>
+                          <td>{formatoFechaHora(s.creada)}</td>
+                          <td>{formatoFechaHora(s.vence)}</td>
+                          <td>
+                            <button
+                              type="button"
+                              className="boton boton--secundario"
+                              onClick={() => manejarRevocarSesion(s)}
+                              disabled={ocupado}
+                            >
+                              Revocar sesión
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <Paginador page={d.page} total={d.total} pageSize={d.page_size} onChange={setPaginaSesiones} />
+              </>
             ) : (
               <SinResultados titulo="No hay sesiones activas en este momento" />
+            )
+          }
+        </Contenido>
+      )}
+
+      {pestana === 'auditoria' && (
+        <Contenido resultado={auditoriaRes} reintentar={reintentarAuditoria} textoCarga="Consultando bitácora técnica…">
+          {(d) =>
+            d.items.length ? (
+              <>
+                <div className="tabla-expedientes">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Fecha</th>
+                        <th>Actor</th>
+                        <th>Acción</th>
+                        <th>Objetivo / EPS</th>
+                        <th>Motivo</th>
+                        <th>Resultado</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {d.items.map((a) => (
+                        <tr key={a.id}>
+                          <td>{formatoFechaHora(a.registrado)}</td>
+                          <td>
+                            <strong>{a.actor_nombre}</strong>
+                            <span className="celda__detalle">{a.actor_id}</span>
+                          </td>
+                          <td>{a.accion}</td>
+                          <td>
+                            <strong>{a.objetivo_id ?? a.objetivo_tipo}</strong>
+                            {a.eps_id && <span className="celda__detalle">EPS: {a.eps_id}</span>}
+                          </td>
+                          <td>{a.motivo}</td>
+                          <td>
+                            <Chip
+                              tono={
+                                a.resultado === 'ok'
+                                  ? 'ok'
+                                  : a.resultado === 'pendiente'
+                                    ? 'aviso'
+                                    : 'peligro'
+                              }
+                            >
+                              {a.resultado}
+                            </Chip>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <Paginador page={d.page} total={d.total} pageSize={d.page_size} onChange={setPaginaAuditoria} />
+              </>
+            ) : (
+              <SinResultados titulo="Aún no hay operaciones técnicas registradas en la bitácora" />
             )
           }
         </Contenido>

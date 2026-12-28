@@ -123,6 +123,12 @@ try {
   const adminTi = await server.ssrLoadModule('/src/services/adminTi.ts')
   mock('GET', '/api/admin-ti/estado', { entorno: 'qa', base_de_datos: 'ok' })
   assert.equal((await adminTi.consultarEstadoTi()).base_de_datos, 'ok')
+  mock('POST', '/api/admin-ti/usuarios/eps', { id: 'eps.demo', estado_alta: 'vinculada_pendiente', activo: false, tiene_oidc: true }, 201)
+  assert.equal((await adminTi.altaUsuarioEpsTi({ nombre_usuario: 'eps.demo', correo: 'eps@ejemplo.pe', nombres: 'Ana', apellidos: 'Quispe', eps_id: 'eps-a' })).estado_alta, 'vinculada_pendiente')
+  mock('GET', '/api/admin-ti/auditoria?page=1&page_size=20', { items: [], total: 0, page: 1, page_size: 20 })
+  assert.equal((await adminTi.consultarAuditoriaTi(1, 20)).total, 0)
+  mock('DELETE', '/api/admin-ti/cache-respuestas?motivo=Mantenimiento+QA&confirmar=true', { eliminadas: 2 })
+  assert.equal((await adminTi.limpiarCacheTi('Mantenimiento QA', true)).eliminadas, 2)
 
   console.log(`Contratos verificados: sesión, 204, ficha pública incompleta, datos ausentes, finanzas, recepción, Administrador TI y conflictos. ${requests.length} peticiones simuladas; 0 llamadas de IA.`)
 } finally {
