@@ -1,5 +1,4 @@
 import { Link } from 'react-router'
-import { useContextoAgente } from '../../agente/useAgente'
 import { AvisoSimulado } from '../../components/AvisoSimulado'
 import { Chip } from '../../components/Chip'
 import { Anillo, Burbuja, ContadorAnimado, Saludo, TituloIcono } from '../../components/Graficos'
@@ -120,31 +119,6 @@ export function MisTramites() {
   const pendientes = datos?.items.filter((t) => t.pendiente) ?? []
   const presentadas = datos?.items.filter((t) => t.respuesta && !t.pendiente) ?? []
   const destacado = pendientes[0] ?? presentadas[0] ?? datos?.items[0] ?? null
-
-  // Se registra cuando hay datos: el agente responde con lo que la EPS ve en pantalla.
-  useContextoAgente(
-    datos && {
-      espacio: 'Espacio EPS · Mis trámites',
-      preguntas: [
-        {
-          pregunta: '¿Qué tengo pendiente con Sunass?',
-          respuesta:
-            pendientes.length > 0
-              ? pendientes
-                  .map(
-                    (t) =>
-                      `${t.pendiente?.titulo} (${t.id}): ${textoPlazo(t.pendiente?.dias_restantes ?? null, t.pendiente?.fecha_detalle ?? null, t.pendiente?.fecha_texto ?? null).toLowerCase()}.`,
-                  )
-                  .join(' ')
-              : datos.items.length > 0
-                ? 'Estás al día: no tienes respuestas pendientes con Sunass.'
-                : 'Todavía no tienes trámites ante Sunass.',
-          fuentes: [],
-          palabras: ['pendiente', 'falta', 'tengo', 'debo'],
-        },
-      ],
-    },
-  )
 
   return (
     <div className="pagina eps">

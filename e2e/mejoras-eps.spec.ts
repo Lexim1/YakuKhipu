@@ -159,3 +159,56 @@ test('los íconos no tapan los nombres de los contadores', async ({ page }) => {
     }
   }
 })
+
+test('EPS muestra tarjetas del Agente IA embebido con citas y cero chat conversacional', async ({ page }) => {
+  const ficha = crear(5)
+  ficha.documentos = [{ id: 'doc-oficio-1', titulo: 'Oficio de práctica 9', pagina: 1 }] as never[]
+  await page.route('**/*', async (route) => {
+    const url = new URL(route.request().url())
+    const json = (body: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
+    if (url.pathname === '/api/sesion') return json({ ...sesion, permisos: ['expediente.consultar', 'agente.consultar'], asistente_habilitado: true })
+    if (url.pathname === `/api/eps/tramites/${ID}/agente`) {
+      return json({
+        tramite_id: ID,
+        ia_activa: true,
+        nota: 'Sugerencias generadas con citas de tus documentos autorizados.',
+        tarjetas: [
+          {
+            id: 'ia-doc-oficio-1',
+            origen: 'ia_documento',
+            estado: 'lista',
+            titulo: 'Análisis del documento: Oficio de práctica 9',
+            resumen: 'El oficio solicita sustento técnico de medidores [Oficio de práctica 9, p. 1].',
+            accion_sugerida: 'Contrasta este resumen con el documento oficial antes de responder.',
+            documento_id: 'doc-oficio-1',
+            fuentes: [
+              {
+                documento_id: 'doc-oficio-1',
+                titulo: 'Oficio de práctica 9',
+                pagina_pdf: 1,
+                extracto: 'Sustento técnico de medidores',
+                enlace: '/api/documentos/doc-oficio-1/contenido?pagina=1',
+              },
+            ],
+            advertencias: ['Verifica la fecha de notificación en tu cargo.'],
+          },
+        ],
+      })
+    }
+    if (url.pathname === `/api/eps/tramites/${ID}`) return json(ficha)
+    if (url.pathname === '/api/eps/tramites') return json({ total: 1, items: [] })
+    if (url.pathname.startsWith('/api/')) return json({}, 404)
+    const archivo = url.pathname.startsWith('/assets/') || url.pathname === '/logo.png' ? url.pathname.slice(1) : 'index.html'
+    const tipos: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2' }
+    return route.fulfill({ contentType: tipos[path.extname(archivo)] ?? 'application/octet-stream', body: await readFile(path.join(process.cwd(), 'dist', archivo)) })
+  })
+
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto(`/eps/tramites/${ID}`)
+  await expect(page.getByRole('heading', { name: 'Agente YakuKhipu' })).toBeVisible()
+  await expect(page.locator('.eps-agente')).toContainText('El oficio solicita sustento técnico de medidores')
+  await expect(page.locator('.eps-agente').getByRole('button', { name: /Oficio de práctica 9 · pág\. 1/ })).toBeVisible()
+  // Cero chat conversacional para EPS (ni botón flotante ni input de chat).
+  await expect(page.locator('.boton-agente')).toHaveCount(0)
+  await expect(page.locator('#pregunta-agente')).toHaveCount(0)
+})

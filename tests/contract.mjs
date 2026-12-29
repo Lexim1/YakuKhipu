@@ -130,7 +130,17 @@ try {
   mock('DELETE', '/api/admin-ti/cache-respuestas?motivo=Mantenimiento+QA&confirmar=true', { eliminadas: 2 })
   assert.equal((await adminTi.limpiarCacheTi('Mantenimiento QA', true)).eliminadas, 2)
 
-  console.log(`Contratos verificados: sesión, 204, ficha pública incompleta, datos ausentes, finanzas, recepción, Administrador TI y conflictos. ${requests.length} peticiones simuladas; 0 llamadas de IA.`)
+  const epsService = await server.ssrLoadModule('/src/services/eps.ts')
+  mock('GET', '/api/eps/tramites/caso-eps/agente', {
+    tramite_id: 'caso-eps', ia_activa: false,
+    nota: 'Sugerencias con citas autorizadas.',
+    tarjetas: [{ id: 'orientacion-caso-eps', origen: 'orientacion_expediente', estado: 'lista',
+      titulo: 'Qué debes preparar ahora', resumen: 'Responde el oficio.', accion_sugerida: null,
+      documento_id: 'doc-1', fuentes: [], advertencias: [] }],
+  })
+  assert.equal((await epsService.obtenerAgenteEps('caso-eps')).tarjetas[0].origen, 'orientacion_expediente')
+
+  console.log(`Contratos verificados: sesión, 204, ficha pública incompleta, datos ausentes, finanzas, recepción, Administrador TI, Agente EPS embebido y conflictos. ${requests.length} peticiones simuladas; 0 llamadas de IA.`)
 } finally {
   await server.close()
 }
