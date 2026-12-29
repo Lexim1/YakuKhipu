@@ -142,11 +142,11 @@ export function AdministracionTi() {
       setAviso(texto)
       setMotivo('')
       setConfirmarCache(false)
-      recargarTodo()
     } catch (error) {
       setErrorAccion(error instanceof Error ? error.message : 'No se pudo completar la operación técnica.')
     } finally {
       setOcupado(false)
+      recargarTodo()
     }
   }
 
@@ -503,7 +503,7 @@ export function AdministracionTi() {
                   className="admin-ti__campo"
                   value={epsUsername}
                   onChange={(e) => setEpsUsername(e.target.value)}
-                  pattern="^[a-z0-9][a-z0-9._-]{2,63}$"
+                  pattern="^[a-z0-9][a-z0-9._\-]{2,63}$"
                   placeholder="ej. eps.emapa.01"
                   required
                 />
