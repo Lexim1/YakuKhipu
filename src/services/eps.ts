@@ -4,7 +4,7 @@
 import { ErrorApi, ejemplo, noEncontrado, pedirJson, usarEjemplos } from './api'
 import { avisarCambio } from './tramites'
 import type { ListaPaginada } from '../types/tramite'
-import type { NuevaRespuesta, TramiteEps, TramiteEpsResumen } from '../types/eps'
+import type { AgenteEpsRespuesta, NuevaRespuesta, TramiteEps, TramiteEpsResumen } from '../types/eps'
 
 // Ejemplos solo en desarrollo (VITE_USAR_EJEMPLOS=true); la compilación publicada no los incluye.
 const { FICHAS_EPS, FICHAS_EPS_OTROS_ESTADOS, resumirFicha } = (
@@ -29,6 +29,45 @@ export function listarMisTramites(signal?: AbortSignal): Promise<ListaPaginada<T
 export async function obtenerTramiteEps(id: string, signal?: AbortSignal): Promise<TramiteEps> {
   if (usarEjemplos) return ejemplo(fichas.get(id) ?? noEncontrado(), signal)
   return pedirJson(`/api/eps/tramites/${encodeURIComponent(id)}`, { signal })
+}
+
+export async function obtenerAgenteEps(id: string, signal?: AbortSignal): Promise<AgenteEpsRespuesta> {
+  if (usarEjemplos) {
+    const f = fichas.get(id) ?? noEncontrado()
+    const fuentes = f.documentos.slice(0, 2).map((d) => ({
+      documento_id: d.id,
+      titulo: d.titulo,
+      pagina_pdf: d.pagina ?? 1,
+      extracto: d.resumen ?? null,
+      enlace: `/api/documentos/${encodeURIComponent(d.id)}/contenido?pagina=${d.pagina ?? 1}`,
+    }))
+    return ejemplo(
+      {
+        tramite_id: f.id,
+        ia_activa: false,
+        nota: 'Sugerencias generadas con citas de tus documentos autorizados. No sustituyen la revisión del oficio ni el canal oficial de Mesa de Partes.',
+        tarjetas: [
+          {
+            id: `orientacion-${f.id}`,
+            origen: 'orientacion_expediente',
+            estado: 'lista',
+            titulo: f.siguiente_accion ? 'Qué debes preparar ahora' : 'Estado actual del trámite',
+            resumen: f.siguiente_accion
+              ? `${f.siguiente_accion.titulo}. ${f.siguiente_accion.instrucciones ?? f.resumen}`
+              : `${f.estado_texto}. ${f.resumen}`,
+            accion_sugerida: f.siguiente_accion
+              ? `Presenta tu sustento por ${f.siguiente_accion.canal} y regístralo en «${f.siguiente_accion.texto}».`
+              : 'Revisa los documentos compartidos para seguir el avance del trámite.',
+            documento_id: fuentes[0]?.documento_id ?? null,
+            fuentes,
+            advertencias: fuentes.length === 0 ? ['Todavía no hay documentos compartidos por Sunass en este trámite.'] : [],
+          },
+        ],
+      },
+      signal,
+    )
+  }
+  return pedirJson(`/api/eps/tramites/${encodeURIComponent(id)}/agente`, { signal })
 }
 
 /**

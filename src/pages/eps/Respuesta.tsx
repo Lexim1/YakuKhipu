@@ -1,12 +1,12 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { useContextoAgente } from '../../agente/useAgente'
 import { AvisoSimulado } from '../../components/AvisoSimulado'
 import { Chip, Fuente } from '../../components/Chip'
 import { Dialogo } from '../../components/Dialogo'
 import { Anillo, Burbuja, OlaAnimada } from '../../components/Graficos'
 import { Gotita } from '../../components/Gotita'
 import { IconoAtras, IconoCheck, IconoDocumento } from '../../components/Iconos'
+import { LectorDocumento } from '../../components/LectorDocumento'
 import { Contenido, MensajeError, SinResultados } from '../../components/Mensajes'
 import { ErrorApi } from '../../services/api'
 import { guardarBorradorAviso, leerBorradorAviso, olvidarBorradorAviso, type BorradorAviso } from '../../services/borradorAviso'
@@ -17,6 +17,7 @@ import type { RespuestaInformada, SiguienteAccionEps, TramiteEps } from '../../t
 import { NOMBRE_PROCEDIMIENTO } from '../../types/tramite'
 import { casillasPlazo, fechaSinCalcular, resumenPlazo, textoFaltan, textoFechaLimite, tonoPlazo, valorPlazo } from './plazos'
 import { hoyIso } from '../../services/fechas'
+import { AgenteEpsEmbebido } from './AgenteEpsEmbebido'
 import { ChipRespuesta, NavegacionEps } from './comun'
 
 function nuevaClave() {
@@ -525,35 +526,10 @@ function PrepararRespuesta({ tramite, accion }: { tramite: TramiteEps; accion: S
 
 export function Respuesta() {
   const { id = '' } = useParams()
+  const [documento, setDocumento] = useState<string | null>(null)
   const [resultado, reintentar] = useConsulta((signal) => obtenerTramiteEps(id, signal), [id])
   const tramite = resultado.estado === 'listo' ? resultado.datos : null
   const accion = tramite?.siguiente_accion
-
-  useContextoAgente(
-    tramite && accion
-      ? {
-        espacio: `Espacio EPS · ${tramite.id}`,
-        caso: { tipo: 'tramite', id: tramite.id },
-        preguntas: [
-          {
-            pregunta: '¿Qué me falta presentar?',
-            respuesta:
-              accion.requisitos.length > 0
-                ? `Sunass pide ${accion.requisitos.length} puntos: ${accion.requisitos.map((r) => r.texto).join('; ')}. Se presentan por ${accion.canal}.`
-                : `${accion.instrucciones ?? 'Revisa el oficio que recibiste.'} Se presenta por ${accion.canal}.`,
-            fuentes: tramite.documentos.map((d) => d.titulo),
-            palabras: ['falta', 'presentar', 'puntos', 'pide'],
-          },
-          {
-            pregunta: '¿Hasta cuándo tengo plazo?',
-            respuesta: `${textoFechaLimite(accion.fecha_texto, accion.dias_restantes, accion.fecha_detalle)}.`,
-            fuentes: tramite.documentos.map((d) => d.titulo),
-            palabras: ['plazo', 'cuando', 'vence', 'fecha'],
-          },
-        ],
-        }
-      : null,
-  )
 
   return (
     <div className="pagina eps">
@@ -567,7 +543,10 @@ export function Respuesta() {
       <Contenido resultado={resultado} reintentar={reintentar} textoCarga="Cargando tu trámite…">
         {(t) =>
           t.siguiente_accion ? (
-            <PrepararRespuesta tramite={t} accion={t.siguiente_accion} />
+            <>
+              <PrepararRespuesta tramite={t} accion={t.siguiente_accion} />
+              <AgenteEpsEmbebido tramiteId={t.id} alAbrirDocumento={setDocumento} />
+            </>
           ) : (
             <SinResultados titulo="No tienes una respuesta pendiente en este trámite">
               {t.respuesta_informada ? (
@@ -587,6 +566,7 @@ export function Respuesta() {
       </Contenido>
 
       <NavegacionEps tramiteId={id} pendientes={accion ? 1 : 0} />
+      {documento && <LectorDocumento id={documento} alCerrar={() => setDocumento(null)} />}
     </div>
   )
 }

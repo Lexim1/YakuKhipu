@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { LectorDocumento } from '../../components/LectorDocumento'
-import { useContextoAgente } from '../../agente/useAgente'
 import { AvisoSimulado } from '../../components/AvisoSimulado'
 import { Chip, Fuente } from '../../components/Chip'
 import { Gotita } from '../../components/Gotita'
@@ -12,6 +11,7 @@ import { obtenerTramiteEps } from '../../services/eps'
 import { useConsulta } from '../../services/useConsulta'
 import type { TramiteEps } from '../../types/eps'
 import { NOMBRE_PROCEDIMIENTO } from '../../types/tramite'
+import { AgenteEpsEmbebido } from './AgenteEpsEmbebido'
 import { AvisoEstado, ChipEstadoEps, ChipRespuesta, NavegacionEps, Seguimiento } from './comun'
 import { textoFechaLimite, tonoPlazo } from './plazos'
 
@@ -97,35 +97,6 @@ export function DetalleTramite() {
   const [resultado, reintentar] = useConsulta((signal) => obtenerTramiteEps(id, signal), [id])
   const tramite = resultado.estado === 'listo' ? resultado.datos : null
 
-  useContextoAgente(
-    tramite && {
-      espacio: `Espacio EPS · ${tramite.id}`,
-      caso: { tipo: 'tramite', id: tramite.id },
-      preguntas: [
-        {
-          pregunta: '¿En qué va mi trámite?',
-          respuesta: `${tramite.estado_texto}. ${tramite.resumen}`,
-          fuentes: tramite.documentos.map((d) => d.titulo),
-          palabras: ['en que va', 'estado', 'avance'],
-        },
-        ...(tramite.siguiente_accion
-          ? [
-              {
-                pregunta: '¿Qué debo presentar y cuándo?',
-                respuesta: `${tramite.siguiente_accion.titulo}. ${
-                  tramite.siguiente_accion.requisitos.length > 0
-                    ? `Sunass pide ${tramite.siguiente_accion.requisitos.length} puntos.`
-                    : (tramite.siguiente_accion.instrucciones ?? '')
-                } ${textoFechaLimite(tramite.siguiente_accion.fecha_texto, tramite.siguiente_accion.dias_restantes, tramite.siguiente_accion.fecha_detalle)}. Se presenta por ${tramite.siguiente_accion.canal}.`,
-                fuentes: tramite.documentos.map((d) => d.titulo),
-                palabras: ['presentar', 'debo', 'cuando', 'plazo'],
-              },
-            ]
-          : []),
-      ],
-    },
-  )
-
   return (
     <div className="pagina eps">
       <div>
@@ -197,6 +168,7 @@ export function DetalleTramite() {
 
               <div className="columna">
                 <QueTeToca tramite={t} />
+                <AgenteEpsEmbebido tramiteId={t.id} alAbrirDocumento={setDocumento} />
                 <section className="tarjeta eps-documentos" aria-labelledby="titulo-documentos">
                   <TituloIcono id="titulo-documentos" emoji="📎" color="menta">
                     Documentos del trámite

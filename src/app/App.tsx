@@ -74,7 +74,7 @@ export function App() {
               path="eps"
               element={
                 <RequiereSesion perfil="eps">
-                  <LayoutInterno vista="EPS" menu={MENU_EPS} />
+                  <LayoutInterno vista="EPS" menu={MENU_EPS} conAgente={false} />
                 </RequiereSesion>
               }
             >

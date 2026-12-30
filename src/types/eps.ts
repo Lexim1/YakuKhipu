@@ -138,3 +138,33 @@ export interface NuevaRespuesta {
   canal: string
   version: number
 }
+
+/** Cita verificable de un documento autorizado en las tarjetas del Agente IA embebido para EPS. */
+export interface CitaAgenteEps {
+  documento_id: string
+  titulo: string
+  pagina_pdf: number | null
+  extracto: string | null
+  enlace: string | null
+}
+
+/** Tarjeta integrada de análisis o sugerencia del Agente IA embebido para EPS. */
+export interface TarjetaAgenteEps {
+  id: string
+  origen: 'ia_documento' | 'orientacion_expediente'
+  estado: 'lista' | 'en_cola' | 'procesando' | 'sin_evidencia'
+  titulo: string
+  resumen: string
+  accion_sugerida: string | null
+  documento_id: string | null
+  fuentes: CitaAgenteEps[]
+  advertencias: string[]
+}
+
+/** Respuesta de GET /api/eps/tramites/{id}/agente. */
+export interface AgenteEpsRespuesta {
+  tramite_id: string
+  ia_activa: boolean
+  nota: string
+  tarjetas: TarjetaAgenteEps[]
+}
