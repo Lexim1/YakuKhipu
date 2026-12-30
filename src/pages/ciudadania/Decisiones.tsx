@@ -194,7 +194,7 @@ export function Decisiones() {
             type="search"
             value={texto}
             onChange={(e) => escribir(e.target.value)}
-            placeholder="Ej. Tacna, Río Claro, Altiplano"
+            placeholder="Escribe tu ciudad o tu empresa de agua"
             autoComplete="off"
           />
         </form>

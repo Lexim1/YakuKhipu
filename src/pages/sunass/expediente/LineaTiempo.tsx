@@ -32,9 +32,14 @@ function tituloHito(titulo: string) {
   return texto.charAt(0).toUpperCase() + texto.slice(1)
 }
 
-/** Las referencias técnicas («hito:6a69…») no se muestran como fuente; se nombran como registro del portal. */
+/**
+ * Las referencias técnicas no se muestran como fuente: «hito:6a69…» es un registro del portal y
+ * «sistema-doc:d1ac…» es un documento ya incorporado (se lee en «Documentos incorporados»).
+ */
 function textoFuente(fuente: string) {
-  return /^hito:[0-9a-f]{8,}$/i.test(fuente) ? 'Registro del portal' : fuente
+  if (/^hito:[0-9a-f]{8,}$/i.test(fuente)) return 'Registro del portal'
+  if (/^sistema-doc:[0-9a-f]{8,}$/i.test(fuente)) return 'Documento incorporado'
+  return fuente
 }
 
 /** Una fecha ISO («2026-09-07») se muestra corta («7 sep 2026») para que no se parta en dos líneas. */

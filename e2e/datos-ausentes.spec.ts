@@ -41,7 +41,7 @@ test('Dashboard con demoras y resueltos en 0: no queda en blanco y lo explica', 
   if (process.env.EVIDENCIA_DIR) await page.screenshot({ path: `${process.env.EVIDENCIA_DIR}/YK-D06_dashboard_ceros_${info.project.name}.png`, fullPage: true })
 })
 
-test('Línea de tiempo: sin códigos «hito:…», con nombres y fechas legibles', async ({ page }, info) => {
+test('Línea de tiempo: sin códigos «hito:…» ni «sistema-doc:…», con nombres y fechas legibles', async ({ page }, info) => {
   const resumen = TRAMITES.find((t) => t.procedimiento === 'CPI')!
   const base = expedienteDeEjemplo(resumen.id)!
   const expediente = {
@@ -49,6 +49,7 @@ test('Línea de tiempo: sin códigos «hito:…», con nombres y fechas legibles
     linea_tiempo: [
       { id: 'h1', fecha_texto: '2026-09-07', titulo: 'solicitud', detalle: 'Solicitud de la EP por Mesa de Partes', chip: { texto: 'Registrado', tono: 'ok' }, fuente: 'hito:6a690ec8cc8907b16ac4556a8a058120', validar: false },
       { id: 'h2', fecha_texto: '2026-09-08', titulo: 'derivacion', detalle: 'DRE deriva el expediente a SRT', chip: { texto: 'Registrado', tono: 'ok' }, fuente: 'Oficio 012-2026 · p. 1', validar: false },
+      { id: 'h3', fecha_texto: '2026-09-09', titulo: 'Se incorpora la respuesta de la EPS', detalle: 'Cargo y respuesta', chip: { texto: 'Registrado', tono: 'ok' }, fuente: 'sistema-doc:d1acbe496e7bc50a13df2703437b7883', validar: false },
     ],
   }
   const errores = await simular(page, (ruta) => (ruta === `/api/tramites/${encodeURIComponent(resumen.id)}` ? expediente : null))
@@ -56,6 +57,8 @@ test('Línea de tiempo: sin códigos «hito:…», con nombres y fechas legibles
   const linea = page.getByRole('region', { name: 'Línea de tiempo' })
   await expect(linea.getByRole('heading', { name: 'Derivación' })).toBeVisible()
   await expect(linea.getByText(/hito:6a690e/)).toHaveCount(0)
+  await expect(linea.getByText(/sistema-doc:/)).toHaveCount(0)
+  await expect(linea.getByText('Documento incorporado')).toBeVisible()
   await expect(linea.getByText('Registro del portal')).toBeVisible()
   await expect(linea.getByText('Oficio 012-2026 · p. 1')).toBeVisible()
   await expect(linea.getByText('2026-09-07')).toHaveCount(0)
