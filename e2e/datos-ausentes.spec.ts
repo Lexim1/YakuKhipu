@@ -49,6 +49,10 @@ test('Línea de tiempo: sin códigos «hito:…» ni «sistema-doc:…», con no
     linea_tiempo: [
       { id: 'h1', fecha_texto: '2026-09-07', titulo: 'solicitud', detalle: 'Solicitud de la EP por Mesa de Partes', chip: { texto: 'Registrado', tono: 'ok' }, fuente: 'hito:6a690ec8cc8907b16ac4556a8a058120', validar: false },
       { id: 'h2', fecha_texto: '2026-09-08', titulo: 'derivacion', detalle: 'DRE deriva el expediente a SRT', chip: { texto: 'Registrado', tono: 'ok' }, fuente: 'Oficio 012-2026 · p. 1', validar: false },
+      { id: 'h4', fecha_texto: '2026-09-10', titulo: 'evaluacion_requisitos', detalle: 'Equipo SRT', chip: { texto: 'Registrado', tono: 'ok' }, fuente: null, validar: false },
+      { id: 'h5', fecha_texto: '2026-09-11', titulo: 'subsanacion_ep', detalle: 'La EP subsana', chip: { texto: 'Registrado', tono: 'ok' }, fuente: null, validar: false },
+      { id: 'h6', fecha_texto: '2026-09-12', titulo: 'memo_gg_difusion', detalle: 'Memo a GG', chip: { texto: 'Registrado', tono: 'ok' }, fuente: null, validar: false },
+      { id: 'h7', fecha_texto: '2026-09-13', titulo: 'revision', detalle: 'Revisión del documento', chip: { texto: 'Registrado', tono: 'ok' }, fuente: null, validar: false },
       { id: 'h3', fecha_texto: '2026-09-09', titulo: 'Se incorpora la respuesta de la EPS', detalle: 'Cargo y respuesta', chip: { texto: 'Registrado', tono: 'ok' }, fuente: 'sistema-doc:d1acbe496e7bc50a13df2703437b7883', validar: false },
     ],
   }
@@ -56,6 +60,10 @@ test('Línea de tiempo: sin códigos «hito:…» ni «sistema-doc:…», con no
   await page.goto(`/sunass/expedientes/${encodeURIComponent(resumen.id)}`)
   const linea = page.getByRole('region', { name: 'Línea de tiempo' })
   await expect(linea.getByRole('heading', { name: 'Derivación' })).toBeVisible()
+  // Nombres internos del backend (DS02): tilde en -ción / -sión y siglas en mayúscula.
+  for (const titulo of ['Evaluación requisitos', 'Subsanación EP', 'Memo GG difusión', 'Revisión']) {
+    await expect(linea.getByRole('heading', { name: titulo, exact: true })).toBeVisible()
+  }
   await expect(linea.getByText(/hito:6a690e/)).toHaveCount(0)
   await expect(linea.getByText(/sistema-doc:/)).toHaveCount(0)
   await expect(linea.getByText('Documento incorporado')).toBeVisible()
