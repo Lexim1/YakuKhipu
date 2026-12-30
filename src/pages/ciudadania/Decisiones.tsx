@@ -254,7 +254,7 @@ export function Decisiones() {
                 ))}
               </ul>
               {lista.items.some((d) => d.simulado) && (
-                <AvisoSimulado texto="Algunas decisiones son ejemplos simulados para la demostración. Las que no tienen esa marca se basan en la resolución publicada." />
+                <AvisoSimulado texto="Esta lista incluye ejemplos simulados para la demostración: no son decisiones oficiales." />
               )}
               {paginas > 1 && (
                 <nav className="pastillas" aria-label="Páginas de resultados" style={{ justifyContent: 'center' }}>
