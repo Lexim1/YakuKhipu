@@ -138,6 +138,59 @@ test('sin documentos: lo dice, y la fuente del plazo queda por validar', async (
   await expect(page.getByText('Fuente por validar')).toHaveCount(0)
 })
 
+test('el saludo cambia el ánimo solo si ya venció alguna respuesta', async ({ page }) => {
+  for (const [plazos, texto] of [
+    [[5], 'Tienes 1 respuesta pendiente con Sunass. ¡Tú puedes!'],
+    [[0], 'Tienes 1 respuesta pendiente con Sunass. ¡Tú puedes!'],
+    [[null], 'Tienes 1 respuesta pendiente con Sunass. ¡Tú puedes!'],
+    [[-12], 'Tienes 1 respuesta pendiente con Sunass y su plazo ya venció. Revísala cuanto antes, aquí te acompañamos.'],
+    [[-12, 5], 'Tienes 2 respuestas pendientes con Sunass y 1 ya venció. Empieza por esa, aquí te acompañamos.'],
+    [[-12, -1], 'Tienes 2 respuestas pendientes con Sunass y sus plazos ya vencieron. Revísalas cuanto antes, aquí te acompañamos.'],
+  ] as [(number | null)[], string][]) {
+    await page.unrouteAll({ behavior: 'ignoreErrors' })
+    await preparar(page, plazos.map((dias, i) => ({ ...crear(dias), id: `${ID}-${i}` })))
+    await page.goto('/eps/tramites')
+    await expect(page.locator('.saludo')).toContainText(texto)
+  }
+})
+
+test('el aviso dice a qué trámite corresponde y no se sale en celular', async ({ page }) => {
+  const ficha = { ...crear(-12), id: 'UFI-MP-0123456789abcdef', procedimiento: 'UFI' }
+  await preparar(page, [ficha])
+  for (const width of [320, 375, 1280]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/eps/tramites')
+    await expect(page.locator('.eps-franja').getByText('Uso del fondo · UFI-MP-0123456789abcdef')).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `ancho ${width}`).toBe(true)
+  }
+})
+
+test('resueltos separa las decisiones de los trámites solo concluidos', async ({ page }) => {
+  const cerrar = (estado: string, i: number) => ({ ...crear(null), id: `${ID}-${i}`, estado, siguiente_accion: null })
+  await preparar(page, ['autorizado', 'no_autorizado', 'concluido'].map(cerrar))
+  await page.goto('/eps/tramites')
+  const resueltos = page.locator('.resumen-bandeja > li').nth(2)
+  await expect(resueltos).toContainText('3')
+  await expect(resueltos).toContainText('2 con decisión de Sunass · 1 solo concluido')
+  await expect(page.getByRole('img', { name: 'Paso 4 de 4: Trámite concluido' })).toHaveCount(1)
+  await expect(page.getByRole('img', { name: 'Paso 4 de 4: Decisión tomada' })).toHaveCount(2)
+
+  await page.unrouteAll({ behavior: 'ignoreErrors' })
+  await preparar(page, ['autorizado', 'no_autorizado'].map(cerrar))
+  await page.goto('/eps/tramites')
+  await expect(resueltos).toContainText('Con decisión de Sunass')
+})
+
+test('el primer paso del seguimiento no queda pegado al ícono', async ({ page }) => {
+  const ficha = crear(5)
+  ficha.seguimiento = [{ titulo: 'Presentaste tu solicitud', fecha_texto: '2 nov', estado: 'actual' }] as never[]
+  await preparar(page, [ficha])
+  await page.goto(`/eps/tramites/${ID}`)
+  const icono = (await page.locator('.eps-tarjeta__titulo .burbuja').boundingBox())!
+  const marca = (await page.locator('.seguimiento__marca').first().boundingBox())!
+  expect(marca.y - (icono.y + icono.height)).toBeGreaterThanOrEqual(12)
+})
+
 test('los íconos no tapan los nombres de los contadores', async ({ page }) => {
   await preparar(page, [crear(5)])
   for (const escala of [1, 1.3, 1.6]) {
