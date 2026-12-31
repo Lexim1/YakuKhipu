@@ -21,16 +21,6 @@ function tituloHito(titulo: string) {
   return texto.charAt(0).toUpperCase() + texto.slice(1)
 }
 
-/**
- * Las referencias técnicas no se muestran como fuente: «hito:6a69…» es un registro del portal y
- * «sistema-doc:d1ac…» es un documento ya incorporado (se lee en «Documentos incorporados»).
- */
-function textoFuente(fuente: string) {
-  if (/^hito:[0-9a-f]{8,}$/i.test(fuente)) return 'Registro del portal'
-  if (/^sistema-doc:[0-9a-f]{8,}$/i.test(fuente)) return 'Documento incorporado'
-  return fuente
-}
-
 /** Una fecha ISO («2026-09-07») se muestra corta («7 sep 2026») para que no se parta en dos líneas. */
 function fechaHito(texto: string) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(texto)
@@ -57,7 +47,7 @@ export function LineaTiempo({ expediente, alValidar, alRegistrar }: { expediente
                 <p className="texto-suave">{h.detalle}</p>
                 <div className="fila-chips">
                   <Chip tono={h.chip.tono}>{h.chip.texto}</Chip>
-                  {h.fuente && <Fuente>{textoFuente(h.fuente)}</Fuente>}
+                  {h.fuente && <Fuente>{h.fuente}</Fuente>}
                   {h.validar && (
                     <button
                       type="button"

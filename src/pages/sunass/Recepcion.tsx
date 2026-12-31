@@ -128,7 +128,7 @@ export function Recepcion() {
               titulo={items.length === 0 ? '📭 Bandeja vacía, ¡bien!' : `📬 Llegaron ${items.length} ${items.length === 1 ? 'documento' : 'documentos'}`}
               texto={
                 items.length === 0
-                  ? 'Todo lo recibido ya está asociado a un expediente.'
+                  ? 'Todo lo recibido ya está incorporado a un expediente.'
                   : 'El texto de los PDF se extrae en segundo plano. Revisa la EPS y confirma el expediente o registra una solicitud nueva.'
               }
             >
@@ -142,7 +142,7 @@ export function Recepcion() {
             </Saludo>
           {items.length === 0 ? (
             <SinResultados titulo="No hay documentos por incorporar">
-              <p className="texto-suave">Todo lo recibido ya está asociado a un expediente.</p>
+              <p className="texto-suave">Todo lo recibido ya está incorporado a un expediente.</p>
             </SinResultados>
           ) : (
             <>

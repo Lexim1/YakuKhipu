@@ -121,9 +121,9 @@ function conCambiosAplicados(original: Expediente): Expediente {
               urgente: false,
             }
           : {
-              titulo: `Asociar el ${documento} al expediente que corresponda`,
+              titulo: `Incorporar el ${documento} al expediente que corresponda`,
               detalle:
-                'Rechazaste el vínculo que propuso el agente. El documento queda por asociar en Recepción de documentos.',
+                'Rechazaste el vínculo que propuso el agente. El documento queda por incorporar en Recepción de documentos.',
               responsable: 'Coordinación DRE',
               boton: 'Ir a recepción',
               accion: 'recepcion',

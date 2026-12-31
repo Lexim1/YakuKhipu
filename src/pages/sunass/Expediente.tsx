@@ -157,7 +157,7 @@ export function Expediente() {
     const nuevo = await rechazarVinculo(expediente.id, expediente.vinculo.documento, expediente.version)
     setActualizado(nuevo)
     setMensaje(
-      `Vínculo rechazado: el ${expediente.vinculo.documento} queda por asociar en Recepción de documentos.`,
+      `Vínculo rechazado: el ${expediente.vinculo.documento} queda por incorporar en Recepción de documentos.`,
     )
   }
 
