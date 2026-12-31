@@ -47,7 +47,7 @@ export function SoloPerfil({ ruta, children }: { ruta: string; children: ReactNo
           </p>
         ) : (
           <p>
-            {perfil.cargo} trabaja con {perfil.ambito.toLowerCase()}. Tu cuenta no tiene permiso para ver «{vista}»; si
+            {perfil.cargo} trabaja con {perfil.ambito.charAt(0).toLowerCase() + perfil.ambito.slice(1)}. Tu cuenta no tiene permiso para ver «{vista}»; si
             lo necesitas, pídelo a Jefatura DRE.
           </p>
         )}

@@ -65,7 +65,7 @@ export function Expedientes() {
         {
           pregunta: '¿Qué expedientes atiendo primero?',
           respuesta:
-            'Los vencidos y luego los que pasaron el 75 % de su plazo. Usa el filtro «Situación» para verlos juntos.',
+            'Los vencidos y luego los que pasaron el 75 % de su plazo. Toca «Vencidos» o «Por vencer» en el semáforo para verlos juntos.',
           fuentes: ['Plazos de cada expediente'],
           palabras: ['primero', 'urgente', 'vencid'],
         },

@@ -3,38 +3,32 @@ import { Chip, Fuente } from '../../../components/Chip'
 import type { Expediente } from '../../../types/tramite'
 import { SiguienteAccion } from './SiguienteAccion'
 
-// Nombres internos de eventos que el backend puede enviar sin formato (por ejemplo «derivacion»).
-const EVENTOS: Record<string, string> = {
-  solicitud: 'Solicitud',
-  derivacion: 'Derivación',
-  asignacion: 'Asignación',
-  verificacion: 'Verificación',
-  evaluacion: 'Evaluación',
-  subsanacion: 'Subsanación',
-  requerimiento: 'Requerimiento',
-  respuesta: 'Respuesta',
-  informe: 'Informe',
-  difusion: 'Difusión',
-  audiencia: 'Audiencia',
-  comentarios: 'Comentarios',
-  aprobacion: 'Aprobación',
-  resolucion: 'Resolución',
-  notificacion: 'Notificación',
-  archivo: 'Archivo',
+// El backend envía los hitos con nombres internos sin formato («evaluacion_requisitos», «memo_gg_difusion»).
+// Se muestran legibles: palabras separadas, siglas en mayúscula y tilde en las terminaciones -ción / -sión.
+const SIGLAS = new Set(['ep', 'eps', 'cd', 'gg', 'ipm', 'oaj', 'dre', 'srt', 'tupa', 'oti'])
+const PALABRAS: Record<string, string> = { publica: 'pública', tecnico: 'técnico', tecnica: 'técnica', tramite: 'trámite' }
+
+function palabraLegible(palabra: string) {
+  if (SIGLAS.has(palabra)) return palabra.toUpperCase()
+  if (PALABRAS[palabra]) return PALABRAS[palabra]
+  return palabra.replace(/cion$/, 'ción').replace(/sion$/, 'sión')
 }
 
-/** Título legible: traduce los nombres internos y quita guiones bajos; los títulos ya redactados se respetan. */
+/** Título legible de un hito: los nombres internos se traducen; los títulos ya redactados se respetan. */
 function tituloHito(titulo: string) {
   if (!/^[a-z0-9_]+$/.test(titulo)) return titulo
-  const conocido = EVENTOS[titulo]
-  if (conocido) return conocido
-  const texto = titulo.replace(/^\d+_/, '').replaceAll('_', ' ')
+  const texto = titulo.replace(/^\d+_/, '').split('_').filter(Boolean).map(palabraLegible).join(' ')
   return texto.charAt(0).toUpperCase() + texto.slice(1)
 }
 
-/** Las referencias técnicas («hito:6a69…») no se muestran como fuente; se nombran como registro del portal. */
+/**
+ * Las referencias técnicas no se muestran como fuente: «hito:6a69…» es un registro del portal y
+ * «sistema-doc:d1ac…» es un documento ya incorporado (se lee en «Documentos incorporados»).
+ */
 function textoFuente(fuente: string) {
-  return /^hito:[0-9a-f]{8,}$/i.test(fuente) ? 'Registro del portal' : fuente
+  if (/^hito:[0-9a-f]{8,}$/i.test(fuente)) return 'Registro del portal'
+  if (/^sistema-doc:[0-9a-f]{8,}$/i.test(fuente)) return 'Documento incorporado'
+  return fuente
 }
 
 /** Una fecha ISO («2026-09-07») se muestra corta («7 sep 2026») para que no se parta en dos líneas. */
