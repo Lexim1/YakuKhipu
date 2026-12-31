@@ -96,7 +96,7 @@ export function Recepcion() {
         <p className="antetitulo">Recepción institucional</p>
         <h1>Recepción de documentos</h1>
         <p className="subtitulo">
-          Registra aquí documentos que ya recibiste por Mesa de Partes. Vincúlalos o registra un expediente nuevo y derívalo.
+          Registra aquí documentos que ya recibiste por Mesa de Partes. Incorpóralos a un expediente o registra uno nuevo y derívalo.
         </p>
       </div>
 
