@@ -83,6 +83,12 @@
   color: var(--color-texto);
 }
 
+/* El código del trámite es largo: en celular baja de línea en vez de salirse. */
+.eps-franja__tramite {
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
 /* Lista de trámites */
 .eps-lista {
   list-style: none;
@@ -145,6 +151,11 @@
   font-size: var(--texto-sm);
   font-weight: 700;
   color: var(--color-texto-suave);
+}
+
+/* graficos.css pone en cero el margen de .titulo-icono y pegaba el primer paso al ícono. */
+.eps-tarjeta__titulo.titulo-icono {
+  margin-bottom: var(--espacio-4);
 }
 
 /* Seguimiento */

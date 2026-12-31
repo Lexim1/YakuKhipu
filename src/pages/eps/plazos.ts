@@ -31,6 +31,15 @@ export function textoFechaLimite(fecha: string | null, diasRestantes: number | n
   return `Venció el ${fecha}`
 }
 
+/** Saludo con respuestas pendientes: el ánimo cambia solo si ya venció alguna. */
+export function textoPendientes(total: number, vencidas: number): string {
+  const inicio = `Tienes ${total} ${total === 1 ? 'respuesta pendiente' : 'respuestas pendientes'} con Sunass`
+  if (vencidas === 0) return `${inicio}. ¡Tú puedes!`
+  if (total === 1) return `${inicio} y su plazo ya venció. Revísala cuanto antes, aquí te acompañamos.`
+  if (vencidas === total) return `${inicio} y sus plazos ya vencieron. Revísalas cuanto antes, aquí te acompañamos.`
+  return `${inicio} y ${vencidas} ya ${vencidas === 1 ? 'venció' : 'vencieron'}. Empieza por ${vencidas === 1 ? 'esa' : 'esas'}, aquí te acompañamos.`
+}
+
 /** «1 punto» o «3 puntos». */
 export function textoPuntos(n: number) {
   return `${n} ${n === 1 ? 'punto' : 'puntos'}`

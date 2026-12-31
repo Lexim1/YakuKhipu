@@ -8,8 +8,9 @@ import { Contenido, SinResultados } from '../../components/Mensajes'
 import { listarMisTramites } from '../../services/eps'
 import { useConsulta } from '../../services/useConsulta'
 import type { EstadoEps, TramiteEpsResumen } from '../../types/eps'
+import { NOMBRE_PROCEDIMIENTO } from '../../types/tramite'
 import { ChipEstadoEps, ChipRespuesta, NavegacionEps } from './comun'
-import { textoFaltan, textoPlazo, textoPuntos, tonoPlazo } from './plazos'
+import { textoFaltan, textoPendientes, textoPlazo, textoPuntos, tonoPlazo } from './plazos'
 
 /** En qué paso está cada trámite: presentado → evaluación → respuesta → decisión. */
 const PASO: Record<EstadoEps, number> = {
@@ -25,13 +26,22 @@ const NOMBRE_PASO = ['Presentado', 'En evaluación', 'Te toca responder', 'Decis
 
 function PasosMini({ estado }: { estado: EstadoEps }) {
   const paso = PASO[estado] ?? 0
+  const nombre = estado === 'concluido' ? 'Trámite concluido' : NOMBRE_PASO[paso]
   return (
-    <span className="pasos-mini" role="img" aria-label={`Paso ${paso + 1} de ${NOMBRE_PASO.length}: ${NOMBRE_PASO[paso]}`}>
+    <span className="pasos-mini" role="img" aria-label={`Paso ${paso + 1} de ${NOMBRE_PASO.length}: ${nombre}`}>
       {NOMBRE_PASO.map((n, i) => (
         <span key={n} className={i < paso || paso === 3 ? 'hecho' : i === paso ? 'actual' : ''} />
       ))}
     </span>
   )
+}
+
+/** Un trámite puede terminar sin que Sunass autorice o no autorice (por ejemplo, si se archiva). */
+function detalleResueltos(items: TramiteEpsResumen[]) {
+  const concluidos = items.filter((t) => t.estado === 'concluido').length
+  if (concluidos === 0) return 'Con decisión de Sunass'
+  const conDecision = items.filter((t) => t.estado === 'autorizado' || t.estado === 'no_autorizado').length
+  return `${conDecision} con decisión de Sunass · ${concluidos} solo ${concluidos === 1 ? 'concluido' : 'concluidos'}`
 }
 
 function rutaTramite(id: string) {
@@ -70,7 +80,9 @@ function AvisoPendiente({ tramite }: { tramite: TramiteEpsResumen }) {
             {textoFaltan(p.total - p.listos)}.
           </p>
         )}
-        <p className="solo-lectores">Trámite {tramite.id}</p>
+        <p className="texto-pequeno eps-franja__tramite">
+          {NOMBRE_PROCEDIMIENTO[tramite.procedimiento]} · {tramite.id}
+        </p>
       </div>
       <Gotita
         pose={tonoPlazo(p.dias_restantes) === 'peligro' ? 'plazo-rojo' : 'plazo-naranja'}
@@ -136,7 +148,7 @@ export function MisTramites() {
               ? '🌤️ Aquí te acompañaremos en tus trámites ante Sunass.'
               : pendientes.length === 0
                 ? '🌤️ ¡Estás al día! No tienes respuestas pendientes con Sunass.'
-                : `Tienes ${pendientes.length} ${pendientes.length === 1 ? 'respuesta pendiente' : 'respuestas pendientes'} con Sunass. ¡Tú puedes!`
+                : textoPendientes(pendientes.length, pendientes.filter((t) => tonoPlazo(t.pendiente?.dias_restantes ?? null) === 'peligro').length)
           }
         />
       )}
@@ -166,7 +178,7 @@ export function MisTramites() {
                   {
                     n: items.filter((t) => PASO[t.estado] === 3).length,
                     t: 'Resueltos',
-                    d: 'Con decisión de Sunass',
+                    d: detalleResueltos(items),
                     tono: 'ok',
                     e: '🎉',
                     c: 'menta',
