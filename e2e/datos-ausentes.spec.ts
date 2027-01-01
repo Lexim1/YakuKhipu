@@ -73,3 +73,43 @@ test('Línea de tiempo: sin códigos «hito:…» ni «sistema-doc:…», con no
   expect(errores).toEqual([])
   if (process.env.EVIDENCIA_DIR) await linea.screenshot({ path: `${process.env.EVIDENCIA_DIR}/YK-D06_linea_tiempo_${info.project.name}.png` })
 })
+
+test('Alertas: tampoco muestra códigos «hito:…» ni «sistema-doc:…» y usa «por incorporar»', async ({ page }) => {
+  const errores = await simular(page, (ruta) =>
+    ruta === '/api/alertas'
+      ? {
+          total: 2,
+          items: [
+            {
+              id: 'a1',
+              tipo: 'documento_por_asociar',
+              titulo: 'Oficio 1628 sin expediente confirmado',
+              detalle: 'Pendiente de incorporación desde Recepción.',
+              regla: 'Recepción institucional',
+              fuente: 'sistema-doc:d1acbe496e7bc50a13df2703437b7883',
+              accion: 'Ir a recepción',
+              destino: { tipo: 'recepcion', id: 'recepcion' },
+            },
+            {
+              id: 'a2',
+              tipo: 'vencido',
+              titulo: 'CPI-2026-0004 superó el plazo',
+              detalle: 'Plazo vencido según bitácora.',
+              regla: 'Art. 93 RGT',
+              fuente: 'hito:6a690ec8cc8907b16ac4556a8a058120',
+              accion: 'Ver expediente',
+              destino: { tipo: 'expediente', id: 'CPI-2026-0004' },
+            },
+          ],
+        }
+      : null,
+  )
+  await page.goto('/sunass/alertas')
+  await expect(page.getByText('Documento por incorporar')).toBeVisible()
+  await expect(page.getByText('Documento por asociar')).toHaveCount(0)
+  await expect(page.getByText('Documento incorporado')).toBeVisible()
+  await expect(page.getByText('Registro del portal')).toBeVisible()
+  await expect(page.getByText(/sistema-doc:/)).toHaveCount(0)
+  await expect(page.getByText(/hito:6a690e/)).toHaveCount(0)
+  expect(errores).toEqual([])
+})

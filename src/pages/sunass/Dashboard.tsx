@@ -35,7 +35,7 @@ const ALERTA: Record<Alerta['tipo'], { tono: Tono; texto: string }> = {
   vencido: { tono: 'peligro', texto: 'Vencido' },
   por_vencer: { tono: 'aviso', texto: 'Por vencer' },
   cifra_sin_documento: { tono: 'aviso', texto: 'Cifra sin documento' },
-  documento_por_asociar: { tono: 'agente', texto: 'Documento por asociar' },
+  documento_por_asociar: { tono: 'agente', texto: 'Documento por incorporar' },
   dos_numeraciones: { tono: 'info', texto: 'Dos numeraciones' },
 }
 

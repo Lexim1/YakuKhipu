@@ -52,7 +52,8 @@ test('plazo vencido: anima sin decir que va bien', async ({ page }) => {
   await expect(page.getByText('¡Vas bien!')).toHaveCount(0)
   await page.goto(`/eps/tramites/${ID}/respuesta`)
   await expect(page.locator('.eps-plazo')).toContainText('Plazo vencido')
-  await expect(page.getByText('Vamos paso a paso, tú puedes 💪')).toBeVisible()
+  await expect(page.getByText('Tu plazo ya venció. Vamos paso a paso, aquí te acompañamos.')).toBeVisible()
+  await expect(page.getByText(/tú puedes/i)).toHaveCount(0)
 })
 
 for (const [dias, valor, resumen, casillas] of [

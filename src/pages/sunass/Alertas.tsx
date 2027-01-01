@@ -27,7 +27,7 @@ const TIPOS: Record<TipoAlerta, { tono: Tono; texto: string; icono: ReactNode; g
   },
   documento_por_asociar: {
     tono: 'agente',
-    texto: 'Documento por asociar',
+    texto: 'Documento por incorporar',
     icono: <IconoDocumento tamano={20} />,
     grupo: 'documentos',
   },

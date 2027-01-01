@@ -27,7 +27,7 @@ const AVISO: Record<AvisoAgente['tipo'], { tono: Tono; texto: string }> = {
   vinculo_propuesto: { tono: 'agente', texto: 'Vínculo propuesto' },
   por_vencer: { tono: 'info', texto: 'Plazo próximo' },
   vencido: { tono: 'peligro', texto: 'Plazo vencido' },
-  documento_por_asociar: { tono: 'agente', texto: 'Documento por asociar' },
+  documento_por_asociar: { tono: 'agente', texto: 'Documento por incorporar' },
   dos_numeraciones: { tono: 'info', texto: 'Dos numeraciones' },
 }
 
@@ -143,7 +143,7 @@ export function TeToca() {
         {
           pregunta: '¿Por dónde empiezo hoy?',
           respuesta:
-            'Por validar el vínculo del Oficio 1628 en CPI-2026-0007: el agente propone que responde al Oficio 156 y, mientras no se valide, el documento sigue por asociar.',
+            'Por validar el vínculo del Oficio 1628 en CPI-2026-0007: el agente propone que responde al Oficio 156 y, mientras no se valide, el documento sigue por incorporar.',
           fuentes: ['Oficio 1628 · pág. 1'],
           palabras: ['empiezo', 'primero', 'urgente', 'hoy'],
         },
